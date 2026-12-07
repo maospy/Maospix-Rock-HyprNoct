@@ -78,6 +78,11 @@ install -d -o greeter -g greeter /var/lib/noctalia-greeter 2>/dev/null || true
 if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
     paso "VirtualBox detectado: herramientas de invitado"
     pacman -S --noconfirm --needed virtualbox-guest-utils && systemctl enable vboxservice.service
+    # vmwgfx (VMSVGA) se cuelga al arrancar sin aceleración 3D y con 3D puede colgar el anfitrión
+    if ! grep -q 'nomodeset' /etc/default/grub; then
+        sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nomodeset"/' /etc/default/grub
+        grub-mkconfig -o /boot/grub/grub.cfg
+    fi
 fi
 
 paso "listo"
