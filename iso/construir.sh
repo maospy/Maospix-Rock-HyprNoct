@@ -71,7 +71,8 @@ sudo sh -c '
     DB="$T/pacman-db"
     mkdir -p "$DB" "$CACHE" "$OFF"
     # Base de datos de pacman vacía: así -Sw descarga TODAS las dependencias, no solo lo que falta aquí
-    PAC="pacman --config $P/pacman.conf --dbpath $DB --cachedir $CACHE --logfile $T/pacman-descarga.log --noconfirm"
+    # Segunda caché: el repo con el paquete MaosPix (pacman no "descarga" de repos file://)
+    PAC="pacman --config $P/pacman.conf --dbpath $DB --cachedir $CACHE --cachedir $T/repo --logfile $T/pacman-descarga.log --noconfirm"
     echo "==> 3/5 Descargando los paquetes del sistema a la caché $CACHE"
     $PAC -Sy >/dev/null
     $PAC -Sw --needed $(cat "$LISTA")
