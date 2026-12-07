@@ -64,10 +64,8 @@ package() {
   # Cursor Bibata-Modern-Ice (GPL-3.0, github.com/ful1e5/Bibata_Cursor)
   install -d "$pkgdir/usr/share/icons"
   cp -r assets/cursors "$pkgdir/usr/share/icons/Bibata-Modern-Ice"
-  install -Dm644 /dev/stdin "$pkgdir/usr/share/icons/default/index.theme" <<'TEMA'
-[Icon Theme]
-Inherits=Bibata-Modern-Ice
-TEMA
+  # (No se instala /usr/share/icons/default/index.theme: pertenece a default-cursors.
+  #  El cursor se elige con XCURSOR_THEME/HYPRCURSOR_THEME en uwsm/env y en GTK settings.ini.)
 
   # Arranque: temas de GRUB y Plymouth
   install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
