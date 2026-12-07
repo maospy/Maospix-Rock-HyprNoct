@@ -34,6 +34,9 @@ sed -i "s|@REPO_LOCAL@|$TRABAJO/repo|" "$PERFIL/pacman.conf"
 # Repo local dentro de la ISO (lo usa el instalador)
 install -d "$PERFIL/airootfs/opt/maospix/repo"
 cp -a "$TRABAJO"/repo/. "$PERFIL/airootfs/opt/maospix/repo/"
+# Tema MaosPix para el GRUB de la ISO (UEFI): mkarchiso copia grub/ a /boot/grub de la ISO
+install -d "$PERFIL/grub/themes"
+cp -r "$REPO/assets/boot/grub/maospix" "$PERFIL/grub/themes/maospix"
 # Instalador
 install -Dm755 "$REPO/instalador/maospix-instalar" "$PERFIL/airootfs/usr/local/bin/maospix-instalar"
 install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/paquetes.txt" \
