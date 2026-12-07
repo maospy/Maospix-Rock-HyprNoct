@@ -33,7 +33,7 @@ printf 'KEYMAP=%s\nXKBLAYOUT=%s\nXKBMODEL=pc105\nXKBOPTIONS=terminate:ctrl_alt_b
 paso "configuración de $USUARIO"
 cp -a /usr/share/maospix/skel/. "$HOGAR/"
 LANG_SIS="$(sed -n 's/^LANG=//p' /etc/locale.conf 2>/dev/null)"
-runuser -u "$USUARIO" -- env LC_ALL="${LANG_SIS:-es_PY.UTF-8}" HOME="$HOGAR" xdg-user-dirs-update --force || true
+setpriv --reuid="$USUARIO" --regid="$USUARIO" --init-groups env HOME="$HOGAR" LC_ALL="${LANG_SIS:-es_PY.UTF-8}" xdg-user-dirs-update --force || true
 mkdir -p "$HOGAR/Imágenes/Capturas"
 chown -R "$USUARIO:$USUARIO" "$HOGAR"
 chsh -s /usr/bin/fish "$USUARIO" >/dev/null

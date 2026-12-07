@@ -1,15 +1,28 @@
 #!/usr/bin/env bash
 # Crea liveuser con la configuración MaosPix y pone el instalador en el dock.
+# Corre antes de systemd-user-sessions: NO usar runuser/su/sudo aquí (abren una sesión PAM,
+# pam_systemd espera a que se permitan los inicios de sesión y el arranque se cuelga ~90 s).
 set -u
-if ! id liveuser >/dev/null 2>&1; then
-    useradd -m -G wheel,video,audio,input,network -s /usr/bin/fish -c "MaosPix en vivo" liveuser
-    passwd -d liveuser >/dev/null
+U=liveuser
+H=/home/$U
+if ! id "$U" >/dev/null 2>&1; then
+    useradd -m -G wheel,video,audio,input -s /usr/bin/fish -c "MaosPix en vivo" "$U"
+    passwd -d "$U" >/dev/null
 fi
-H=/home/liveuser
 cp -a /usr/share/maospix/skel/. "$H/"
 CONF="$H/.config/noctalia/config.toml"
-[ -f "$CONF" ] && sed -i 's/^pinned = \[ /pinned = [ "maospix-instalar", /' "$CONF"
-runuser -u liveuser -- env LC_ALL=es_PY.UTF-8 HOME="$H" xdg-user-dirs-update --force >/dev/null 2>&1 || true
+[ -f "$CONF" ] && sed -i 's/^pinned = \[ "kitty"/pinned = [ "maospix-instalar", "kitty"/' "$CONF"
+
+# Carpetas personales en español (sin abrir sesión: setpriv no pasa por PAM)
+setpriv --reuid="$U" --regid="$U" --init-groups env HOME="$H" LC_ALL=es_PY.UTF-8 \
+    xdg-user-dirs-update --force >/dev/null 2>&1 || true
 mkdir -p "$H/Imágenes/Capturas" "$H/.config/maospix"
-chown -R liveuser:liveuser "$H"
+
+# Acceso SSH de depuración (solo en ISOs de prueba: iso/construir.sh lo incluye si MAOSPIX_DEPURACION=1)
+if [ -s /etc/maospix-depuracion/authorized_keys ]; then
+    install -d -m700 "$H/.ssh"
+    install -m600 /etc/maospix-depuracion/authorized_keys "$H/.ssh/authorized_keys"
+fi
+
+chown -R "$U:$U" "$H"
 exit 0

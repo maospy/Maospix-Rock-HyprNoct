@@ -39,6 +39,13 @@ install -Dm755 "$REPO/instalador/maospix-instalar" "$PERFIL/airootfs/usr/local/b
 install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/paquetes.txt" \
                -t "$PERFIL/airootfs/usr/share/maospix/instalador/"
 
+# ISO de prueba: deja entrar por SSH a liveuser con la clave de esta PC (para revisar registros).
+# Para una ISO pública: MAOSPIX_DEPURACION=0 bash iso/construir.sh
+if [[ "${MAOSPIX_DEPURACION:-1}" == 1 && -s "$HOME/.ssh/id_ed25519.pub" ]]; then
+    echo "    (ISO de PRUEBA: con acceso SSH de depuración para liveuser)"
+    install -Dm644 "$HOME/.ssh/id_ed25519.pub" "$PERFIL/airootfs/etc/maospix-depuracion/authorized_keys"
+fi
+
 echo "==> 3/4 mkarchiso (pide sudo; tarda bastante)"
 sudo unshare --mount --propagation private -- \
     mkarchiso -v -w "$TRABAJO/work" -o "$TRABAJO/iso" "$PERFIL"

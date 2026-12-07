@@ -118,6 +118,9 @@ if ! MAOSPIX_CLAVE="$CLAVE" python3 "$GENERAR" --disco "$DISCO" --usuario "$USUA
 fi
 unset CLAVE CLAVE2
 
+gum spin --spinner dot --title "Buscando los servidores de descarga más rápidos…" -- \
+    timeout 90 reflector --save /etc/pacman.d/mirrorlist --protocol https --latest 20 --sort rate || true
+
 archinstall --config "$DIR_CONF/user_configuration.json" --creds "$DIR_CONF/user_credentials.json" \
     --silent --skip-version-check
 RES=$?
