@@ -1,0 +1,64 @@
+# Paquetes del sistema instalado (además de base, kernels linux y linux-lts, GRUB y snapper,
+# que pone archinstall). Todos de los repos oficiales de Arch, salvo maospix-arch-hypr-noct,
+# que viene del repo local de la ISO.
+
+maospix-arch-hypr-noct      # identidad + escritorio Hyprland/Noctalia (arrastra sus dependencias)
+
+# Firmware, microcódigo y gráficos (Intel y AMD: el disco funciona en cualquier PC)
+linux-firmware
+sof-firmware
+alsa-firmware
+intel-ucode
+amd-ucode
+mesa
+vulkan-intel
+vulkan-radeon
+intel-media-driver
+linux-headers
+linux-lts-headers
+
+# Sonido y Bluetooth
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+alsa-utils
+pavucontrol
+bluez
+bluez-utils
+
+# Red
+networkmanager
+openssh
+ufw
+
+# Arranque y snapshots
+os-prober
+efibootmgr
+btrfs-assistant
+snap-pac
+
+# Discos y archivos
+udisks2
+gvfs
+ntfs-3g
+exfatprogs
+dosfstools
+ark
+ffmpegthumbnailer
+
+# Herramientas
+sudo
+nano
+vim
+man-db
+man-pages
+bash-completion
+wget
+rsync
+unzip
+pacman-contrib
+reflector
+power-profiles-daemon
+xdg-utils

@@ -50,8 +50,8 @@ package() {
   cp -r base/. "$skel/"
   cp -r config/. "$skel/"
   rm -f "$skel/noctalia/palettes/.gitignore"
-  # Carpeta de capturas que usa Satty
-  install -d "$pkgdir/usr/share/maospix/skel/Imágenes/Capturas"
+  # (La carpeta ~/Imágenes/Capturas que usa Satty la crea maospix-post-instalacion:
+  #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
   # Logo, tema MaosPix (formato Omarchy) y fondos
   install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
@@ -80,6 +80,8 @@ TEMA
   # Identidad del sistema, variables para NVIDIA y hooks de pacman
   install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
   install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
+  install -Dm644 sistema/etc/greetd-config.toml "$pkgdir/usr/share/maospix/greetd-config.toml"
+  install -Dm755 sistema/maospix-post-instalacion -t "$pkgdir/usr/lib/maospix/"
   install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
   install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
 

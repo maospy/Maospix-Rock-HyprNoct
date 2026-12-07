@@ -1,0 +1,12 @@
+[Unit]
+Description=Prepara la sesión en vivo de MaosPix (usuario liveuser)
+Before=greetd.service systemd-user-sessions.service
+After=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/maospix-live-preparar
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
