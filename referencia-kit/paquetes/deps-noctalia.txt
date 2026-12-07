@@ -1,0 +1,2 @@
+Depende de                : bash  cairo  curl  fontconfig  freetype2  git  glib2  glibc  harfbuzz  hicolor-icon-theme  jemalloc  libgcc  libglvnd  libical  libjxl  libpipewire  libqalculate  librsvg  libsecret  libsndfile  libsodium  libstdc++  libwebp  libwireplumber  libxkbcommon  libxml2  md4c  pam  polkit  pango  sdbus-cpp  tomlplusplus  wayland
+Dependencias opcionales   : ddcutil: monitor brightness control [instalado]

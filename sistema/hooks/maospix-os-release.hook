@@ -1,0 +1,12 @@
+# Mantiene /etc/os-release como Maospix-ARCH-HYPR-NOCT (basado en Arch Linux).
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = filesystem
+Target = maospix-arch-hypr-noct
+
+[Action]
+Description = Aplicando os-release de Maospix-ARCH-HYPR-NOCT...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/maospix-os-release

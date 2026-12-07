@@ -1,0 +1,59 @@
+#!/bin/bash
+# Maospix-CACHY-HYPR: se ejecuta desde Calamares dentro del sistema recién copiado.
+# Uso: maospix-post-instalacion limpieza   (antes de generar el initramfs)
+#      maospix-post-instalacion final       (al terminar)
+set -u
+
+limpieza() {
+    # Idioma español y teclado latinoamericano salvo otra elección
+    /usr/local/bin/maospix-idioma-teclado || return 1
+    # El initramfs de la sesión en vivo no sirve para el sistema instalado
+    rm -f /etc/mkinitcpio.d/linux.preset /etc/mkinitcpio.conf.d/archiso.conf
+    # Servicios y montajes propios de la sesión en vivo
+    rm -f /etc/systemd/system/etc-pacman.d-gnupg.mount \
+          /etc/systemd/system/pacman-init.service \
+          /etc/systemd/system/livecd-alsa-unmuter.service \
+          /etc/systemd/system/livecd-talk.service \
+          /etc/systemd/system/multi-user.target.wants/{pacman-init,livecd-talk,sshd,systemd-networkd,systemd-resolved}.service \
+          /etc/systemd/system/sockets.target.wants/systemd-networkd.socket \
+          /etc/systemd/system/network-online.target.wants/systemd-networkd-wait-online.service \
+          /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+    rm -rf /etc/systemd/system/systemd-time-wait-sync.service.d
+    rm -f /etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service
+    rm -f /etc/version-tag
+    # unpackfs copia los kernels con "rsync -S" y unsquashfs restaura huecos:
+    # vmlinuz-linux-cachyos-lts queda disperso (un hueco de 4 KiB) y el lector
+    # btrfs de GRUB lo lee mal ("fin prematuro del fichero"). Reescribirlos
+    # sin huecos, también los de /usr/lib/modules que mkinitcpio copia a /boot.
+    for f in /boot/vmlinuz-* /usr/lib/modules/*/vmlinuz; do
+        [ -f "$f" ] || continue
+        if ! cp --sparse=never -p -- "$f" "$f.nuevo" || ! mv -f -- "$f.nuevo" "$f"; then
+            printf 'MaosPix: no se pudo reescribir el kernel %s sin huecos.\n' "$f" >&2
+            return 1
+        fi
+    done
+}
+
+final() {
+    # greetd: pantalla de acceso de Noctalia, sin el inicio automático de la sesión en vivo
+    cp -f /usr/share/noctalia-greeter/config.toml /etc/greetd/config.toml
+    usermod -d /var/lib/noctalia-greeter -s /usr/bin/nologin greeter 2>/dev/null
+    chown -R root: /etc/greetd; chmod 644 /etc/greetd/config.toml
+    noctalia greeter-sync >/dev/null 2>&1 || true
+    # Sin privilegios sin contraseña de la sesión en vivo
+    rm -f /etc/sudoers.d/g_wheel /etc/polkit-1/rules.d/49-nopasswd_global.rules
+    # Llaves de pacman (en vivo vivían en memoria)
+    pacman-key --init && pacman-key --populate archlinux cachyos
+    # Restos del instalador
+    rm -f /usr/share/applications/maospix-instalar.desktop
+    rm -f /usr/local/bin/{maospix-instalar,maospix-idioma-teclado,pkexec-wrapper,calamares-online.sh,choose-mirror,dmcheck,prepare-live-desktop.sh,remove-nvidia,removeun,removeun-online}
+    rm -rf /usr/local/share/livecd-sound /etc/calamares /usr/share/maospix/calamares /usr/share/maospix/calamares-aplicar.sh
+    rm -f /usr/local/bin/maospix-post-instalacion
+}
+
+case "${1:-}" in
+    limpieza) limpieza; exit $? ;;
+    final)    final ;;
+    *) echo "Uso: $0 limpieza|final"; exit 1 ;;
+esac
+exit 0

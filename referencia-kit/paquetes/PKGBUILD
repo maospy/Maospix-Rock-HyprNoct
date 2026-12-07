@@ -1,0 +1,73 @@
+# Maintainer: maospy <https://github.com/maospy>
+# Paquete de identidad y configuración de Maospix-CACHY-HYPR.
+# Se construye desde este repo:  cd paquete && makepkg -f
+
+pkgname=maospix-cachy-hypr
+pkgver=2026.12.02
+pkgrel=6
+pkgdesc="Maospix-CACHY-HYPR: identidad y configuración MaosPix para Hyprland + Noctalia, basado en CachyOS"
+arch=('any')
+url="https://github.com/maospy"
+license=('MIT')
+depends=(
+  'cachyos-hypr-noctalia'   # base de CachyOS: Hyprland, Noctalia, kitty, cursores, GTK/Qt…
+  'noctalia-greeter'
+  'brave-bin'
+  'qtile'                   # sesión de respaldo
+  'fastfetch'
+  'micro'
+  'python'
+  'git'                     # maospix-theme install
+  'hyprpicker'
+  'grub'
+  'plymouth'
+)
+optdepends=(
+  'intel-ucode: microcódigo Intel'
+  'amd-ucode: microcódigo AMD'
+  'vulkan-intel: Vulkan para gráficas Intel'
+  'vulkan-radeon: Vulkan para gráficas AMD'
+)
+install=maospix-cachy-hypr.install
+
+package() {
+  local repo
+  repo="$(realpath "$startdir/..")"
+  cd "$repo"
+
+  # Programas
+  install -Dm755 bin/maospix-menu bin/maospix-theme bin/maospix-bienvenida -t "$pkgdir/usr/bin/"
+
+  # Configuración de usuario (se copia a /etc/skel con el hook maospix-skel)
+  local f
+  while IFS= read -r f; do
+    case "$f" in
+      config/noctalia/palettes/.gitignore) continue ;;
+    esac
+    install -Dm644 "$f" "$pkgdir/usr/share/maospix/skel/.${f}"
+  done < <(git ls-files config)
+
+  # Quitar del dock distribuido el lanzador de la suite de la edición anterior.
+  sed -i 's/, "euro-office-euro-office"//' "$pkgdir/usr/share/maospix/skel/.config/noctalia/config.toml"
+
+  # Logo, tema MaosPix (formato Omarchy) y fondos
+  install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
+  install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
+  install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
+  install -Dm644 themes/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
+  install -Dm644 config/noctalia/palettes/maospix.json "$pkgdir/usr/share/maospix/themes/maospix/noctalia.json"
+  install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
+
+  # Arranque: temas de GRUB y Plymouth
+  install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
+  cp -r assets/boot/grub/maospix "$pkgdir/usr/share/grub/themes/maospix"
+  cp -r assets/boot/plymouth/maospix "$pkgdir/usr/share/plymouth/themes/maospix"
+
+  # Identidad del sistema y hooks de pacman
+  install -Dm644 sistema/os-release "$pkgdir/usr/share/maospix/os-release"
+  install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
+  install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
+
+  # Documentación y créditos
+  install -Dm644 CREDITOS.md NOTAS.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

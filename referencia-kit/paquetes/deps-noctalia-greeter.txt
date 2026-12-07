@@ -1,0 +1,2 @@
+Depende de                : bash  cairo  dbus  fontconfig  freetype2  gcc-libs  glib2  glibc  greetd  libgcc  libglvnd  libinput  libjxl  librsvg  libstdc++  libwebp  libxkbcommon  libxml2  pango  tomlplusplus  wayland  wlroots0.20
+Dependencias opcionales   : noctalia: wallpaper and palette sync from Noctalia Shell [instalado]

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Copia la configuración MaosPix encima de la de CachyOS en /etc/skel.
+[ -d /usr/share/maospix/skel ] && cp -a /usr/share/maospix/skel/. /etc/skel/

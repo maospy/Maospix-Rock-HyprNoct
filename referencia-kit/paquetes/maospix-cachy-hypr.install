@@ -1,0 +1,15 @@
+post_install() {
+  cat <<'EOF'
+==> Maospix-CACHY-HYPR instalado (basado en CachyOS: ¡gracias!).
+==> Los usuarios nuevos reciben la configuración MaosPix desde /etc/skel.
+==> Para un usuario que ya existe, copiarla a mano (se pisa su configuración de Hyprland, Noctalia y fastfetch):
+      cp -a /usr/share/maospix/skel/.config/. ~/.config/
+==> Temas de arranque (opcional):
+      GRUB:     GRUB_THEME='/usr/share/grub/themes/maospix/theme.txt' en /etc/default/grub y grub-mkconfig -o /boot/grub/grub.cfg
+      Plymouth: plymouth-set-default-theme -R maospix
+EOF
+}
+
+post_upgrade() {
+  :
+}

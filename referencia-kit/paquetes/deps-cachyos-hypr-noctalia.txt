@@ -1,0 +1,2 @@
+Depende de                : adw-gtk-theme  awesome-terminal-fonts  brightnessctl  cachyos-alacritty-config  ddcutil  curl  dolphin  gnome-calculator  gnome-text-editor  grim  hyprland  hyprpicker  kde-cli-tools  kitty  noctalia  noto-fonts  noto-fonts-emoji  nwg-look  org.freedesktop.secrets  python3  qt6ct  qview  slurp  swash  uwsm  wl-clipboard  xdg-desktop-portal-hyprland  xorg-xhost
+Dependencias opcionales   : Nada

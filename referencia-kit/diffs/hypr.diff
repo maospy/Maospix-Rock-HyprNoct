@@ -1,0 +1,206 @@
+diff --color -ruN hypr/atajos.txt /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/atajos.txt
+--- hypr/atajos.txt	1969-12-31 20:00:00.000000000 -0400
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/atajos.txt	2026-12-02 10:08:59.689062229 -0300
+@@ -0,0 +1,42 @@
++SUPER + ALT + Espacio      Menú MaosPix
++SUPER + F1                 Esta lista de atajos
++SUPER + Espacio            Aplicaciones
++SUPER + Enter              Terminal (kitty)
++SUPER + E                  Archivos (Dolphin)
++SUPER + W                  Navegador
++SUPER + T                  Editor de texto
++SUPER + C                  Calculadora
++SUPER + Q                  Cerrar ventana
++SUPER + Esc                Forzar cierre (clic en la ventana)
++SUPER + F                  Pantalla completa
++SUPER + D                  Maximizar
++SUPER + SHIFT + Espacio    Ventana flotante / fija
++SUPER + J                  Cambiar división horizontal / vertical
++SUPER + flechas            Mover el foco
++SUPER + SHIFT + flechas    Mover la ventana
++SUPER + Tab                Selector de ventanas
++ALT + Tab                  Siguiente ventana
++SUPER + 1…0                Ir al espacio de trabajo 1–10
++SUPER + SHIFT + 1…0        Mover la ventana a ese espacio (y seguirla)
++SUPER + SHIFT + ALT + 1…0  Mover la ventana a ese espacio (sin seguirla)
++SUPER + CTRL + ← / →       Espacio anterior / siguiente
++SUPER + CTRL + ↓           Primer espacio vacío
++SUPER + S                  Mostrar / ocultar el espacio especial
++SUPER + SHIFT + S          Mandar la ventana al espacio especial
++SUPER + rueda del ratón    Cambiar de espacio
++SUPER + clic izquierdo     Arrastrar ventana
++SUPER + clic derecho       Redimensionar ventana
++SUPER + + / -              Zoom
++SUPER + V                  Portapapeles
++SUPER + .                  Emojis
++SUPER + A                  Notificaciones
++SUPER + X                  Centro de control
++SUPER + Z                  Ajustes de Noctalia
++SUPER + SHIFT + W          Elegir fondo (con vista previa)
++SUPER + CTRL + Espacio     Siguiente fondo del tema
++SUPER + P                  Selector de color
++Impr Pant                  Captura de una zona
++SUPER + Impr Pant          Captura de pantalla completa
++SUPER + L                  Bloquear
++SUPER + ALT + C            Menú de sesión (apagar, reiniciar…)
++CTRL + SHIFT + Esc         Monitor del sistema (btop)
+diff --color -ruN hypr/config/autostart.lua /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/autostart.lua
+--- hypr/config/autostart.lua	2026-11-30 04:20:29.000000000 -0300
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/autostart.lua	2026-12-02 10:27:10.585940676 -0300
+@@ -5,4 +5,5 @@
+     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+     hl.exec_cmd("noctalia")
+     hl.exec_cmd("xhost +SI:localuser:root")
++    hl.exec_cmd("maospix-theme init; maospix-bienvenida") -- MaosPix: atajos al iniciar
+ end)
+diff --color -ruN hypr/config/binds.lua /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/binds.lua
+--- hypr/config/binds.lua	2026-11-30 04:20:29.000000000 -0300
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/binds.lua	2026-12-02 10:27:10.587480455 -0300
+@@ -16,7 +16,7 @@
+ -- Window manipulation
+ hl.bind(mainMod .. " + Escape",      hl.dsp.exec_cmd("hyprctl kill"))
+ hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+-hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }))
++hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.window.float({ action = "toggle" }))
+ hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
+ hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())
+ hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
+@@ -34,9 +34,14 @@
+ hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
+ hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
+ hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
++-- MaosPix: SUPER + SHIFT + N mueve la ventana activa al espacio N (1..10) y lo sigue
++for i = 1, 10 do
++    hl.bind(mainMod .. " + SHIFT + " .. digitCode(i % 10), hl.dsp.window.move({ workspace = i }))
++end
++-- Mover la ventana a otro monitor (antes en SUPER + SHIFT + 1/2/3)
++hl.bind(mainMod .. " + SHIFT + CONTROL + ALT + " .. digitCode(1), hl.dsp.window.move({ monitor = MONITOR1 }))
++hl.bind(mainMod .. " + SHIFT + CONTROL + ALT + " .. digitCode(2), hl.dsp.window.move({ monitor = MONITOR2 }))
++hl.bind(mainMod .. " + SHIFT + CONTROL + ALT + " .. digitCode(3), hl.dsp.window.move({ monitor = MONITOR3 }))
+ hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
+ hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
+ hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
+@@ -89,6 +94,8 @@
+ hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+ hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
+ hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
++hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("maospix-menu")) -- MaosPix: menú único
++hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("maospix-menu atajos")) -- MaosPix: lista de atajos
+ hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+ hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+ hl.bind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
+@@ -124,6 +131,7 @@
+ 
+ -- Theming and Wallpaper
+ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
++hl.bind(mainMod .. " + CONTROL + Space", hl.dsp.exec_cmd(noctCall .. "wallpaper-next")) -- MaosPix: siguiente fondo del tema (como Omarchy)
+ 
+ -- Clipboard
+ hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+@@ -135,10 +143,15 @@
+ ---- WORKSPACES & MONITORS ----
+ -------------------------------
+ 
+--- Focus on monitors
+-hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
+-hl.bind(mainMod .. " + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
+-hl.bind(mainMod .. " + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
++-- MaosPix: SUPER + N va al espacio de trabajo N (1..10; la tecla 0 es el 10)
++for i = 1, 10 do
++    hl.bind(mainMod .. " + " .. digitCode(i % 10), hl.dsp.focus({ workspace = i }))
++end
++
++-- Focus on monitors (antes en SUPER + 1/2/3)
++hl.bind(mainMod .. " + CONTROL + ALT + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
++hl.bind(mainMod .. " + CONTROL + ALT + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
++hl.bind(mainMod .. " + CONTROL + ALT + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
+ 
+ -- Focus on workspace number
+ -- Absolute
+diff --color -ruN hypr/config/inputs.lua /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/inputs.lua
+--- hypr/config/inputs.lua	2026-11-30 04:20:29.000000000 -0300
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/inputs.lua	2026-12-02 10:34:43.423750420 -0300
+@@ -1,9 +1,25 @@
+ -- Input configuration
+ 
++-- MaosPix: el teclado sigue al del sistema (el que se elige en el instalador o con
++-- 'localectl set-x11-keymap'), leído de /etc/vconsole.conf. Si no hay, latinoamericano.
++local function xkb(clave)
++    local f = io.open("/etc/vconsole.conf")
++    if not f then return nil end
++    for linea in f:lines() do
++        local valor = linea:match("^" .. clave .. "=\"?([^\"]*)\"?")
++        if valor and valor ~= "" then f:close(); return valor end
++    end
++    f:close()
++end
++
+ hl.config({
+     input = {
+         -- sensitivity = -0.25,
+         accel_profile = "flat",
++        kb_layout = xkb("XKBLAYOUT") or "latam",
++        kb_variant = xkb("XKBVARIANT") or "",
++        kb_model = xkb("XKBMODEL") or "",
++        kb_options = xkb("XKBOPTIONS") or "",
+     },
+     -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
+     -- cursor = {
+diff --color -ruN hypr/config/windowrules.lua /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/windowrules.lua
+--- hypr/config/windowrules.lua	2026-11-30 04:20:29.000000000 -0300
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/config/windowrules.lua	2026-12-02 12:29:09.502610913 -0300
+@@ -3,6 +3,21 @@
+ -- Generic floating position
+ hl.window_rule({ match = { float = true }, persistent_size = true })
+ 
++-- MaosPix: ninguna ventana flotante más grande que la pantalla (en 1366x768 quedaban
++-- debajo de la barra o del dock y no se veían los botones de Guardar).
++hl.window_rule({ match = { float = true }, max_size = { "monitor_w*0.92", "monitor_h*0.80" } })
++
++-- Diálogos de abrir/guardar (Brave, Firefox, portal GTK): centrados y a medida
++hl.window_rule({
++    match  = { float = true, title = "^(Guardar.*|Abrir.*|Save.*|Open.*|Seleccion.*|Select.*|Elegir.*|Choose.*|Subir.*|Upload.*|All Files.*|Todos los archivos.*)$" },
++    size   = { "monitor_w*0.70", "monitor_h*0.75" },
++    center = true,
++})
++hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\..*)$" }, float = true, size = { "monitor_w*0.70", "monitor_h*0.75" }, center = true })
++
++-- Swash, el editor de capturas de Noctalia
++hl.window_rule({ match = { class = "^(dev\\.lemmy\\.swash)$" }, float = true, size = { "monitor_w*0.90", "monitor_h*0.80" }, center = true })
++
+ -- Picture-in-Picture
+ hl.window_rule({
+     match             = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
+@@ -54,18 +69,7 @@
+ hl.window_rule({ match = { class = "^(org\\.kde\\.ark)$" }, size = { "max(monitor_w, monitor_h)*0.40", "min(monitor_w, monitor_h)*0.40" } })
+ hl.window_rule({ match = { class = "^(.*swash)$", title = "^(Swash)$" }, min_size = { "max(monitor_w, monitor_h)*0.35", "min(monitor_w, monitor_h)*0.35" }, float = true })
+ hl.window_rule({ match = { class = "^(dev\\.)?(noctalia\\.Noctalia(\\.Settings)?)$" }, float = true, size = { "monitor_w*0.70", "monitor_h*0.70" } })
+-hl.window_rule({
+-    match = {
+-        class = "^(org\\.kde\\.dolphin)$",
+-        title = "negative:^(Moving.*|Create New.*|Extract.*|Compress.*|Copying.*|Progress.*|Configure.*|Properties.*|Choose\\sApplication.*)$",
+-    },
+-    float = true,
+-    size = { "max(monitor_w, monitor_h)*0.50", "min(monitor_w, monitor_h)*0.55" },
+-    move = {
+-        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w + 20))", -- X axis clamping
+-        "max(20, min(cursor_y - 50, monitor_h - window_h + 20))" -- Y axis clamping
+-    },
+-})
++-- MaosPix: Dolphin va en mosaico como las demás aplicaciones (CachyOS lo abría flotante).
+ 
+ -- Opacity Overrides
+ local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
+diff --color -ruN hypr/hyprland.lua /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/hyprland.lua
+--- hypr/hyprland.lua	2026-11-30 04:20:29.000000000 -0300
++++ /home/maospy/maopix-hypr-cachy/maospix-cachyos/config/hypr/hyprland.lua	2026-12-01 22:44:56.084648970 -0300
+@@ -12,3 +12,6 @@
+ require("config.monitors")
+ require("config.windowrules")
+ require("config.workspaces")
++
++-- MaosPix: bordes del tema activo (generado por maospix-theme). Va al final para tener prioridad.
++pcall(dofile, os.getenv("HOME") .. "/.local/state/maospix/hypr-tema.lua")

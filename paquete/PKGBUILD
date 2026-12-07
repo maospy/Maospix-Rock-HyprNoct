@@ -1,0 +1,88 @@
+# Maintainer: maospy <https://github.com/maospy>
+# Identidad y configuración de Maospix-ARCH-HYPR-NOCT (Hyprland + Noctalia sobre Arch Linux).
+# Se construye desde este repo:  cd paquete && makepkg -f
+# Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
+
+pkgname=maospix-arch-hypr-noct
+pkgver=2026.12.06
+pkgrel=1
+pkgdesc="Maospix-ARCH-HYPR-NOCT: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
+arch=('any')
+url="https://github.com/maospy"
+license=('MIT')
+depends=(
+  # Escritorio
+  'hyprland' 'noctalia' 'noctalia-greeter' 'greetd' 'uwsm'
+  'xdg-desktop-portal-hyprland' 'xdg-desktop-portal-gtk' 'xdg-user-dirs'
+  'qtile'                                    # sesión de respaldo
+  # Aplicaciones
+  'kitty' 'dolphin' 'kde-cli-tools' 'gnome-text-editor' 'gnome-calculator'
+  'chromium' 'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard'
+  'fastfetch' 'micro' 'btop' 'fish'
+  # Apariencia
+  'adw-gtk-theme' 'qt6ct' 'nwg-look' 'breeze-icons'
+  'noto-fonts' 'noto-fonts-emoji' 'ttf-meslo-nerd' 'awesome-terminal-fonts'
+  # Sistema
+  'brightnessctl' 'ddcutil' 'gnome-keyring' 'xorg-xhost'
+  'python' 'git' 'curl'
+  'grub' 'plymouth'
+)
+optdepends=(
+  'intel-ucode: microcódigo Intel'
+  'amd-ucode: microcódigo AMD'
+  'vulkan-intel: Vulkan para gráficas Intel'
+  'vulkan-radeon: Vulkan para gráficas AMD'
+)
+install=maospix-arch-hypr-noct.install
+
+package() {
+  local repo
+  repo="$(realpath "$startdir/..")"
+  cd "$repo"
+
+  # Programas propios
+  install -Dm755 bin/maospix-* -t "$pkgdir/usr/bin/"
+
+  # Configuración de usuario: primero la base (GTK, Qt, kitty, uwsm, fish…) y encima la de MaosPix.
+  # El hook maospix-skel la copia a /etc/skel.
+  local skel="$pkgdir/usr/share/maospix/skel/.config"
+  install -d "$skel"
+  cp -r base/. "$skel/"
+  cp -r config/. "$skel/"
+  rm -f "$skel/noctalia/palettes/.gitignore"
+  # Carpeta de capturas que usa Satty
+  install -d "$pkgdir/usr/share/maospix/skel/Imágenes/Capturas"
+
+  # Logo, tema MaosPix (formato Omarchy) y fondos
+  install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
+  install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
+  install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
+  install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
+  install -Dm644 config/noctalia/palettes/maospix.json "$pkgdir/usr/share/maospix/themes/maospix/noctalia.json"
+  install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
+
+  # Cursor Bibata-Modern-Ice (GPL-3.0, github.com/ful1e5/Bibata_Cursor)
+  install -d "$pkgdir/usr/share/icons"
+  cp -r assets/cursors "$pkgdir/usr/share/icons/Bibata-Modern-Ice"
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/icons/default/index.theme" <<'TEMA'
+[Icon Theme]
+Inherits=Bibata-Modern-Ice
+TEMA
+
+  # Arranque: temas de GRUB y Plymouth
+  install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
+  cp -r assets/boot/grub/maospix "$pkgdir/usr/share/grub/themes/maospix"
+  cp -r assets/boot/plymouth/maospix "$pkgdir/usr/share/plymouth/themes/maospix"
+
+  # Chromium: uBlock Origin Lite se instala solo (política gestionada)
+  install -Dm644 sistema/chromium/maospix.json -t "$pkgdir/etc/chromium/policies/managed/"
+
+  # Identidad del sistema, variables para NVIDIA y hooks de pacman
+  install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
+  install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
+  install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
+  install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
+
+  # Documentación y créditos
+  install -Dm644 CREDITOS.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

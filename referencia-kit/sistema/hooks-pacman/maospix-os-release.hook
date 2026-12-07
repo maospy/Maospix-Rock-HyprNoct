@@ -1,0 +1,12 @@
+# Mantiene /etc/os-release como Maospix-CACHY-HYPR (basado en CachyOS).
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = filesystem
+Target = maospix-cachy-hypr
+
+[Action]
+Description = Aplicando os-release de Maospix-CACHY-HYPR...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/maospix-os-release

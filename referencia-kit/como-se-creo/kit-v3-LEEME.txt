@@ -1,0 +1,16 @@
+Maospix-CACHY-HYPR v3 — kit de compilación para VirtualBox
+
+Usar una VM de CachyOS desechable con su propio disco virtual. Como punto de
+partida, reservar 2 CPU, 4 GB de RAM y un disco dinámico de 50 GB si el equipo
+lo permite. Son valores iniciales y falta medir esta compilación en esa VM.
+Mantener desactivadas las carpetas compartidas de escritura y el acceso a
+discos físicos o USB. Transferir este archivo a la VM como una copia.
+
+Extraer el kit dentro del disco virtual. Leer maospix-cachyos/docs/BUILD-ISO.md.
+Con los requisitos instalados en la VM, ejecutar desde la carpeta extraída:
+
+    bash maospix-cachyos/iso/construir.sh
+
+El constructor detectará el paquete EuroOffice incluido. La imagen, su SHA-256,
+el manifiesto y el registro quedarán en iso-salida/v3-*. El kit incluye el
+historial de la rama main y las ediciones locales de la preparación v3.

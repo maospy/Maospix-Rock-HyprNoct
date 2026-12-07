@@ -1,0 +1,3 @@
+# Paletas generadas por maospix-theme; solo se versiona la de MaosPix
+*.json
+!maospix.json

@@ -1,0 +1,14 @@
+# Créditos
+
+**Maospix-ARCH-HYPR-NOCT** existe gracias a estos proyectos. Muchas gracias.
+
+- **[Arch Linux](https://archlinux.org)**: la base del sistema, sus repositorios, su kernel, `archiso` y `archinstall`.
+- **[CachyOS](https://cachyos.org)**: la configuración de Hyprland + Noctalia (`cachyos-hypr-noctalia`, GPL) sobre la que se construyó MaosPix, y la edición anterior Maospix-CACHY-HYPR.
+- **[Hyprland](https://hypr.land)**: el compositor.
+- **[Noctalia](https://noctalia.dev)**: la barra, el dock, los paneles y la pantalla de inicio de sesión.
+- **[Omarchy](https://omarchy.org)**: la idea del menú único, el formato de temas (`colors.toml`) y el estilo del instalador.
+- **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** (GPL-3.0): el cursor.
+- **[uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home)** (GPL-3.0): el bloqueador de anuncios de Chromium.
+- Los autores de los temas de la comunidad de Omarchy.
+
+Los componentes externos conservan sus propias licencias.

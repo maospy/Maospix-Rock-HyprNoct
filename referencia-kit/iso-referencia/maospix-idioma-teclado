@@ -1,0 +1,29 @@
+#!/bin/sh
+# Paso de Calamares (dentro del sistema instalado, después de locale y keyboard).
+# Corrige lo que pasó al instalar CachyOS: idioma en inglés con formatos en español,
+# y teclado 'us'. MaosPix es en español y con teclado latinoamericano salvo que se elija otro.
+
+# 1. Idioma: si LANG quedó en inglés pero los formatos (LC_TIME) en español, usar español.
+if [ -f /etc/locale.conf ]; then
+    . /etc/locale.conf
+    case "$LANG" in
+        en_*|C.UTF-8|"")
+            case "$LC_TIME" in
+                es_*) sed -i "s/^LANG=.*/LANG=$LC_TIME/" /etc/locale.conf
+                      grep -q "^${LC_TIME} " /etc/locale.gen 2>/dev/null || echo "${LC_TIME} UTF-8" >> /etc/locale.gen
+                      locale-gen ;;
+            esac ;;
+    esac
+fi
+
+# 2. Teclado: si no se configuró, latinoamericano; y la consola acorde al teclado gráfico.
+[ -f /etc/vconsole.conf ] || touch /etc/vconsole.conf
+grep -q '^XKBLAYOUT=' /etc/vconsole.conf || printf 'XKBLAYOUT=latam\nXKBMODEL=pc105\n' >> /etc/vconsole.conf
+if grep -q '^XKBLAYOUT=latam' /etc/vconsole.conf; then
+    if grep -q '^KEYMAP=' /etc/vconsole.conf; then
+        sed -i 's/^KEYMAP=.*/KEYMAP=la-latin1/' /etc/vconsole.conf
+    else
+        echo 'KEYMAP=la-latin1' >> /etc/vconsole.conf
+    fi
+fi
+exit 0

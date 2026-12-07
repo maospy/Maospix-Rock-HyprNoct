@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# maospix-menu: menú único de MaosPix (idea tomada de Omarchy).
+# Un solo atajo (SUPER + ALT + Espacio) abre todo; cada opción lleva a un submenú o a una acción.
+# Uso: maospix-menu [submenú]   (por ejemplo: maospix-menu sistema)
+
+set -u
+
+TERMINAL="uwsm app -- kitty"
+
+# Muestra las opciones (una por línea en stdin) y devuelve la elegida; vacío si se cancela.
+elegir() { noctalia dmenu -p "$1"; }
+
+# Abre un comando en una terminal y espera Enter antes de cerrarla.
+en_terminal() {
+    $TERMINAL --title "MaosPix" -e bash -c "$1; echo; read -rp 'Listo. Pulsa Enter para cerrar.'" &
+}
+
+confirmar() {
+    [[ "$(printf 'No\nSí, %s\n' "$1" | elegir "¿Seguro?")" == "Sí, $1" ]]
+}
+
+menu_principal() {
+    case "$(printf '%s\n' \
+        "Aplicaciones" "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" \
+        "Configuración" "Actualizar el sistema" "Sistema" | elegir "MaosPix")" in
+        "Aplicaciones")          noctalia msg panel-toggle launcher ;;
+        "Temas")                 menu_temas ;;
+        "Fondos")                menu_fondos ;;
+        "Capturas")              menu_capturas ;;
+        "Portapapeles")          noctalia msg panel-toggle clipboard ;;
+        "Utilidades")            menu_utilidades ;;
+        "Configuración")         menu_configuracion ;;
+        "Actualizar el sistema") en_terminal "sudo pacman -Syu" ;;
+        "Sistema")               menu_sistema ;;
+    esac
+}
+
+# Temas de Omarchy (colors.toml + backgrounds/) aplicados con maospix-theme.
+menu_temas() {
+    local elegido
+    elegido=$( { maospix-theme list; echo "  Instalar un tema de Omarchy…"; } | elegir "Temas")
+    elegido="${elegido:2}"
+    case "$elegido" in
+        "")                            ;;
+        "Instalar un tema de Omarchy…")
+            en_terminal "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\"" ;;
+        *)                             maospix-theme set "$elegido" ;;
+    esac
+}
+
+menu_fondos() {
+    local elegido FONDOS
+    FONDOS=$(maospix-theme backgrounds)
+    [ -n "$FONDOS" ] || FONDOS="/usr/share/maospix/themes/maospix/backgrounds"
+    elegido=$( { echo "Fondo al azar"; echo "Abrir el selector de Noctalia";
+                 find "$FONDOS/" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.png' -o -iname '*.webp' \) \
+                     -printf '%f\n' | sort; } | elegir "Fondos")
+    case "$elegido" in
+        "")                              ;;
+        "Fondo al azar")                 noctalia msg wallpaper-random ;;
+        "Abrir el selector de Noctalia") noctalia msg panel-toggle wallpaper ;;
+        *)                               noctalia msg wallpaper-set "$FONDOS/$elegido" ;;
+    esac
+}
+
+menu_capturas() {
+    case "$(printf '%s\n' "Zona" "Ventana" "Pantalla completa" "Anotar la pantalla" "Selector de color" \
+        | elegir "Capturas")" in
+        "Zona")               noctalia msg screenshot-region ;;
+        "Ventana")            noctalia msg screenshot-window ;;
+        "Pantalla completa")  noctalia msg screenshot-fullscreen ;;
+        "Anotar la pantalla") noctalia msg screenshot-annotate ;;
+        "Selector de color")  hyprpicker -a -n ;;
+    esac
+}
+
+menu_utilidades() {
+    case "$(printf '%s\n' "Emojis" "Calculadora" "Monitor del sistema" "No suspender (cafeína)" \
+        "Luz nocturna" "No molestar" | elegir "Utilidades")" in
+        "Emojis")                 noctalia msg panel-toggle launcher /emo ;;
+        "Calculadora")            uwsm app -- gnome-calculator & ;;
+        "Monitor del sistema")    $TERMINAL -e btop & ;;
+        "No suspender (cafeína)") noctalia msg caffeine-toggle ;;
+        "Luz nocturna")           noctalia msg nightlight-force-toggle ;;
+        "No molestar")            noctalia msg notification-dnd-toggle ;;
+    esac
+}
+
+menu_configuracion() {
+    case "$(printf '%s\n' "Ajustes de Noctalia" "Editar Hyprland" "Editar Noctalia" "Atajos de teclado" \
+        "Recargar Hyprland" "Bienvenida al iniciar: activar / desactivar" | elegir "Configuración")" in
+        "Ajustes de Noctalia") noctalia msg settings-open ;;
+        "Editar Hyprland")     $TERMINAL --title "Hyprland" -e micro "$HOME/.config/hypr/config/binds.lua" & ;;
+        "Editar Noctalia")     $TERMINAL --title "Noctalia" -e micro "$HOME/.config/noctalia/config.toml" & ;;
+        "Atajos de teclado")   menu_atajos ;;
+        "Recargar Hyprland")   hyprctl reload >/dev/null && noctalia msg notification-show "MaosPix" "Hyprland recargado" ;;
+        "Bienvenida al iniciar: activar / desactivar")
+            f="$HOME/.config/maospix/sin-bienvenida"
+            if [ -e "$f" ]; then rm -f "$f"; noctalia msg notification-show "MaosPix" "Bienvenida activada"
+            else mkdir -p "${f%/*}"; touch "$f"; noctalia msg notification-show "MaosPix" "Bienvenida desactivada"; fi ;;
+    esac
+}
+
+# Lista de atajos en español (config/hypr/atajos.txt); solo para consultar.
+menu_atajos() {
+    elegir "Atajos" < "$HOME/.config/hypr/atajos.txt" >/dev/null
+}
+
+menu_sistema() {
+    case "$(printf '%s\n' "Bloquear" "Suspender" "Cerrar sesión" "Reiniciar" "Apagar" | elegir "Sistema")" in
+        "Bloquear")      noctalia msg session lock ;;
+        "Suspender")     noctalia msg session lock_and_suspend ;;
+        "Cerrar sesión") confirmar "cerrar sesión" && noctalia msg session logout ;;
+        "Reiniciar")     confirmar "reiniciar"     && noctalia msg session reboot ;;
+        "Apagar")        confirmar "apagar"        && noctalia msg session shutdown ;;
+    esac
+}
+
+case "${1:-}" in
+    "")            menu_principal ;;
+    temas)         menu_temas ;;
+    fondos)        menu_fondos ;;
+    capturas)      menu_capturas ;;
+    utilidades)    menu_utilidades ;;
+    configuracion) menu_configuracion ;;
+    atajos)        menu_atajos ;;
+    sistema)       menu_sistema ;;
+    *) echo "Submenús: temas fondos capturas utilidades configuracion atajos sistema"; exit 1 ;;
+esac

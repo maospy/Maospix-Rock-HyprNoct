@@ -1,0 +1,13 @@
+# Aplica la configuración MaosPix sobre la de CachyOS en /etc/skel (para los usuarios nuevos).
+# Se ejecuta después de instalar o actualizar cualquiera de los dos paquetes.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = cachyos-hypr-noctalia
+Target = maospix-cachy-hypr
+
+[Action]
+Description = Aplicando la configuración MaosPix a /etc/skel...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/maospix-skel
