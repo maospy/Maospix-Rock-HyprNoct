@@ -105,6 +105,10 @@ def main() -> None:
     if virt == 'oracle':
         paquetes.append('virtualbox-guest-utils')
 
+    # GRUB: grub-btrfs pone las instantáneas en su menú (archinstall no lo instala con esta configuración)
+    if a.cargador == 'grub':
+        paquetes += ['grub-btrfs', 'inotify-tools']
+
     post = ['/usr/lib/maospix/maospix-post-instalacion', a.usuario, a.xkb, a.variante]
 
     config = {

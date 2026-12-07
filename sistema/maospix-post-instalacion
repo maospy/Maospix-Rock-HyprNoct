@@ -107,6 +107,32 @@ if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
     pacman -Q virtualbox-guest-utils >/dev/null 2>&1 && systemctl enable vboxservice.service
 fi
 
+# 3b. Instantáneas con Snapper. archinstall 4.5 no llega a configurarlo con la configuración
+#     generada (en el registro no aparece el paso y /etc/snapper/configs queda vacío), así que
+#     se hace aquí: config "root" para / con límites moderados, y sus temporizadores.
+if [ "$(findmnt -no FSTYPE /)" = btrfs ] && [ ! -f /etc/snapper/configs/root ]; then
+    paso "instantáneas (Snapper)"
+    # create-config crea él mismo el subvolumen /.snapshots: si quedó una carpeta vacía, fuera
+    [ -d /.snapshots ] && rmdir /.snapshots 2>/dev/null
+    if snapper --no-dbus -c root create-config /; then
+        sed -i -e 's/^ALLOW_GROUPS=.*/ALLOW_GROUPS="wheel"/' \
+               -e 's/^SYNC_ACL=.*/SYNC_ACL="yes"/' \
+               -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="10"/' \
+               -e 's/^NUMBER_LIMIT_IMPORTANT=.*/NUMBER_LIMIT_IMPORTANT="5"/' \
+               -e 's/^TIMELINE_LIMIT_HOURLY=.*/TIMELINE_LIMIT_HOURLY="5"/' \
+               -e 's/^TIMELINE_LIMIT_DAILY=.*/TIMELINE_LIMIT_DAILY="7"/' \
+               -e 's/^TIMELINE_LIMIT_WEEKLY=.*/TIMELINE_LIMIT_WEEKLY="0"/' \
+               -e 's/^TIMELINE_LIMIT_MONTHLY=.*/TIMELINE_LIMIT_MONTHLY="0"/' \
+               -e 's/^TIMELINE_LIMIT_YEARLY=.*/TIMELINE_LIMIT_YEARLY="0"/' \
+               /etc/snapper/configs/root
+        systemctl enable snapper-timeline.timer snapper-cleanup.timer
+        # Primera instantánea: el sistema recién instalado
+        snapper --no-dbus -c root create -d "Sistema recién instalado" -c number --userdata important=yes || true
+    else
+        echo "AVISO: no se pudo crear la configuración de Snapper" >&2
+    fi
+fi
+
 # 4. Gestor de arranque: Limine (recomendado) o GRUB (equipos antiguos), según lo instalado
 LIMINE_CONF="$(find /boot -maxdepth 3 -iname limine.conf 2>/dev/null | head -1)"
 if [ -n "$LIMINE_CONF" ]; then
@@ -156,6 +182,8 @@ else
     # Instantáneas en el menú de GRUB (grub-btrfs), con la misma capa temporal que en Limine
     GB=/etc/default/grub-btrfs/config
     [ -f "$GB" ] && sed -i 's|^#\?GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS=.*|GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="maospix.instantanea systemd.mask=systemd-remount-fs.service"|' "$GB"
+    # grub-btrfsd rehace el menú cuando Snapper crea o borra instantáneas
+    systemctl enable grub-btrfsd.service 2>/dev/null || true
     grub-mkconfig -o /boot/grub/grub.cfg
 fi
 
