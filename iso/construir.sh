@@ -51,6 +51,9 @@ sudo unshare --mount --propagation private -- \
     mkarchiso -v -w "$TRABAJO/work" -o "$TRABAJO/iso" "$PERFIL"
 
 echo "==> 4/4 Resultado"
+# Las ISOs anteriores pasan a anteriores/ para que en la carpeta quede solo la nueva
+mkdir -p "$SALIDA/anteriores"
+find "$SALIDA" -maxdepth 1 -name '*.iso*' -exec mv -t "$SALIDA/anteriores/" {} +
 ISO_ORIG=$(ls -1 "$TRABAJO"/iso/*.iso | head -1)
 ISO="$SALIDA/maospix-arch-hypr-noct-$(date +%Y.%m.%d-%H%M)-x86_64.iso"
 sudo mv -- "$ISO_ORIG" "$ISO"
