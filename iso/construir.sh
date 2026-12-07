@@ -49,9 +49,15 @@ if [[ "${MAOSPIX_DEPURACION:-1}" == 1 && -s "$HOME/.ssh/id_ed25519.pub" ]]; then
     install -Dm644 "$HOME/.ssh/id_ed25519.pub" "$PERFIL/airootfs/etc/maospix-depuracion/authorized_keys"
 fi
 
-echo "==> 3/4 mkarchiso (pide sudo; tarda bastante)"
-sudo unshare --mount --propagation private -- \
-    mkarchiso -v -w "$TRABAJO/work" -o "$TRABAJO/iso" "$PERFIL"
+echo "==> 3/4 mkarchiso (pide sudo una sola vez; tarda bastante)"
+# Todo lo que necesita root va en una sola llamada a sudo: si no, tras ~20 min de mkarchiso
+# el permiso de sudo ya expiró y pediría la contraseña otra vez al final.
+U_ID=$(id -u); G_ID=$(id -g)
+sudo sh -c '
+    unshare --mount --propagation private -- mkarchiso -v -w "$1/work" -o "$1/iso" "$2" || exit 1
+    chown -R "$3:$4" "$1/iso"
+    rm -rf -- "$1/work"
+' maospix "$TRABAJO" "$PERFIL" "$U_ID" "$G_ID"
 
 echo "==> 4/4 Resultado"
 # Las ISOs anteriores pasan a anteriores/ para que en la carpeta quede solo la nueva
@@ -59,10 +65,8 @@ mkdir -p "$SALIDA/anteriores"
 find "$SALIDA" -maxdepth 1 -name '*.iso*' -exec mv -t "$SALIDA/anteriores/" {} +
 ISO_ORIG=$(ls -1 "$TRABAJO"/iso/*.iso | head -1)
 ISO="$SALIDA/maospix-arch-hypr-noct-$(date +%Y.%m.%d-%H%M)-x86_64.iso"
-sudo mv -- "$ISO_ORIG" "$ISO"
-sudo chown "$(id -u):$(id -g)" "$ISO"
+mv -- "$ISO_ORIG" "$ISO"
 ( cd "$SALIDA" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256" )
-sudo rm -rf -- "$TRABAJO/work"
 ls -lh "$ISO"
 cat "$ISO.sha256"
 echo "Listo."
