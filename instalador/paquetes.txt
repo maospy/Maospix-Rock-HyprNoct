@@ -1,6 +1,6 @@
-# Paquetes del sistema instalado (además de base, kernels linux y linux-lts, GRUB y snapper,
-# que pone archinstall). Todos de los repos oficiales de Arch, salvo maospix-arch-hypr-noct,
-# que viene del repo local de la ISO.
+# Paquetes del sistema instalado (además de base, kernels, gestor de arranque y snapper,
+# que pone archinstall: ver iso/paquetes-extra-instalacion.txt). Todos de los repos oficiales
+# de Arch, salvo maospix-arch-hypr-noct. Todos van dentro de la ISO (instalación sin internet).
 
 maospix-arch-hypr-noct      # identidad + escritorio Hyprland/Noctalia (arrastra sus dependencias)
 

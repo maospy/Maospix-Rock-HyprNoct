@@ -4,3 +4,8 @@ if grep -Fqa 'accessibility=' /proc/cmdline &> /dev/null; then
 fi
 
 ~/.automated_script.sh
+
+# MaosPix: en la primera consola se abre el instalador
+if [[ $(tty) == /dev/tty1 ]]; then
+    maospix-instalar
+fi

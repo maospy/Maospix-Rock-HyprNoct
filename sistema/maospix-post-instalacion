@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Maospix-ARCH-HYPR-NOCT: último paso de la instalación.
 # archinstall lo ejecuta dentro del sistema nuevo (arch-chroot), como root, con el
-# nombre del usuario creado:   maospix-post-instalacion <usuario>
+# nombre del usuario creado y, opcionalmente, el teclado XKB elegido en el instalador:
+#     maospix-post-instalacion <usuario> [distribución-xkb] [variante-xkb]
+# Configura el gestor de arranque que haya puesto archinstall (Limine o GRUB).
 # También sirve para reparar una instalación: es idempotente.
 set -uo pipefail
 
 USUARIO="${1:-}"
+XKB="${2:-}"
+VARIANTE="${3:-}"
 [[ -n "$USUARIO" ]] || { echo "Uso: $0 <usuario>" >&2; exit 1; }
 id "$USUARIO" >/dev/null 2>&1 || { echo "No existe el usuario $USUARIO" >&2; exit 1; }
 HOGAR="$(getent passwd "$USUARIO" | cut -d: -f6)"
@@ -16,7 +20,8 @@ paso() { printf '\n==> MaosPix: %s\n' "$*"; }
 paso "teclado"
 touch /etc/vconsole.conf
 KEYMAP="$(sed -n 's/^KEYMAP=//p' /etc/vconsole.conf | tr -d '"')"
-case "$KEYMAP" in
+[ -n "$KEYMAP" ] || KEYMAP=la-latin1
+[ -n "$XKB" ] || case "$KEYMAP" in
     la-latin1|"") XKB=latam; KEYMAP=la-latin1 ;;
     es)           XKB=es ;;
     us)           XKB=us ;;
@@ -26,8 +31,9 @@ case "$KEYMAP" in
     de|de-latin1) XKB=de ;;
     *)            XKB=latam ;;
 esac
-sed -i '/^KEYMAP=/d;/^XKBLAYOUT=/d;/^XKBMODEL=/d;/^XKBOPTIONS=/d' /etc/vconsole.conf
+sed -i '/^KEYMAP=/d;/^XKBLAYOUT=/d;/^XKBVARIANT=/d;/^XKBMODEL=/d;/^XKBOPTIONS=/d' /etc/vconsole.conf
 printf 'KEYMAP=%s\nXKBLAYOUT=%s\nXKBMODEL=pc105\nXKBOPTIONS=terminate:ctrl_alt_bksp\n' "$KEYMAP" "$XKB" >> /etc/vconsole.conf
+[ -n "$VARIANTE" ] && printf 'XKBVARIANT=%s\n' "$VARIANTE" >> /etc/vconsole.conf
 
 # 2. Configuración MaosPix en la carpeta del usuario (se creó antes que el paquete)
 paso "configuración de $USUARIO"
@@ -38,32 +44,74 @@ mkdir -p "$HOGAR/Imágenes/Capturas"
 chown -R "$USUARIO:$USUARIO" "$HOGAR"
 chsh -s /usr/bin/fish "$USUARIO" >/dev/null
 
-# 3. initramfs portable (sin autodetect) con Plymouth
+# 3. initramfs portable (sin autodetect) con Plymouth y arranque de instantáneas
 paso "initramfs y Plymouth"
-sed -i 's/^HOOKS=.*/HOOKS=(base systemd microcode modconf kms keyboard sd-vconsole block plymouth filesystems)/' /etc/mkinitcpio.conf
+sed -i 's/^HOOKS=.*/HOOKS=(base systemd microcode modconf kms keyboard sd-vconsole block plymouth filesystems maospix-instantanea)/' /etc/mkinitcpio.conf
+# Sin autodetect la imagen normal ya sirve para cualquier PC: la "fallback" sobra y ocupa /boot
+for preset in /etc/mkinitcpio.d/*.preset; do
+    sed -i "s/^PRESETS=.*/PRESETS=('default')/" "$preset"
+done
+rm -f /boot/initramfs-*-fallback.img
 plymouth-set-default-theme maospix
 mkinitcpio -P
 
-# 4. GRUB con el tema MaosPix
-paso "GRUB"
-G=/etc/default/grub
-ajustar() {  # ajustar CLAVE VALOR
-    if grep -q "^#\?$1=" "$G"; then
-        sed -i "s|^#\?$1=.*|$1=$2|" "$G"
-    else
-        echo "$1=$2" >> "$G"
+# En VirtualBox: el driver vmwgfx (VMSVGA) se cuelga al arrancar sin aceleración 3D y con 3D
+# puede colgar el equipo anfitrión, así que se arranca con nomodeset. Y sus herramientas de invitado.
+EXTRA=""
+if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
+    paso "VirtualBox detectado"
+    EXTRA=" nomodeset"
+    pacman -Q virtualbox-guest-utils >/dev/null 2>&1 && systemctl enable vboxservice.service
+fi
+
+# 4. Gestor de arranque: Limine (recomendado) o GRUB (equipos antiguos), según lo instalado
+LIMINE_CONF="$(find /boot -maxdepth 3 -iname limine.conf 2>/dev/null | head -1)"
+if [ -n "$LIMINE_CONF" ]; then
+    paso "Limine"
+    CMD="$(sed -n 's/^[[:space:]]*cmdline:[[:space:]]*//p' "$LIMINE_CONF" | head -1)"
+    case " $CMD " in *" splash "*) ;; *) CMD="$CMD quiet splash" ;; esac
+    case " $CMD " in *" nomodeset "*) ;; *) CMD="$CMD$EXTRA" ;; esac
+    install -Dm644 /usr/share/grub/themes/maospix/background.png /boot/maospix/fondo.png
+    cat > /etc/default/maospix-limine <<EOF
+# Menú de arranque Limine de Maospix-ARCH-HYPR-NOCT. Tras cambiar algo, ejecuta:
+#     sudo maospix-limine-actualizar
+LIMINE_CONF="$LIMINE_CONF"
+# Línea de comandos del kernel (la de las instantáneas se deriva de esta)
+CMDLINE="$CMD"
+# Segundos que se muestra el menú
+TIMEOUT=5
+# Cuántas instantáneas mostrar en el submenú
+MAX_INSTANTANEAS=10
+EOF
+    systemctl enable maospix-limine-instantaneas.path
+    /usr/bin/maospix-limine-actualizar
+else
+    paso "GRUB"
+    G=/etc/default/grub
+    ajustar() {  # ajustar CLAVE VALOR
+        if grep -q "^#\?$1=" "$G"; then
+            sed -i "s|^#\?$1=.*|$1=$2|" "$G"
+        else
+            echo "$1=$2" >> "$G"
+        fi
+    }
+    ajustar GRUB_DISTRIBUTOR "'Maospix-ARCH-HYPR-NOCT'"
+    ajustar GRUB_THEME "'/usr/share/grub/themes/maospix/theme.txt'"
+    ajustar GRUB_TIMEOUT 5
+    ajustar GRUB_TIMEOUT_STYLE menu
+    ajustar GRUB_GFXMODE auto
+    ajustar GRUB_GFXPAYLOAD_LINUX keep
+    ajustar GRUB_DISABLE_OS_PROBER false
+    ajustar GRUB_TOP_LEVEL "'/boot/vmlinuz-linux'"
+    grep -q 'splash' "$G" || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 quiet splash"/' "$G"
+    if [ -n "$EXTRA" ] && ! grep -q 'nomodeset' "$G"; then
+        sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=\"\\(.*\\)\"/GRUB_CMDLINE_LINUX_DEFAULT=\"\\1$EXTRA\"/" "$G"
     fi
-}
-ajustar GRUB_DISTRIBUTOR "'Maospix-ARCH-HYPR-NOCT'"
-ajustar GRUB_THEME "'/usr/share/grub/themes/maospix/theme.txt'"
-ajustar GRUB_TIMEOUT 5
-ajustar GRUB_TIMEOUT_STYLE menu
-ajustar GRUB_GFXMODE auto
-ajustar GRUB_GFXPAYLOAD_LINUX keep
-ajustar GRUB_DISABLE_OS_PROBER false
-ajustar GRUB_TOP_LEVEL "'/boot/vmlinuz-linux'"
-grep -q 'splash' "$G" || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 quiet splash"/' "$G"
-grub-mkconfig -o /boot/grub/grub.cfg
+    # Instantáneas en el menú de GRUB (grub-btrfs), con la misma capa temporal que en Limine
+    GB=/etc/default/grub-btrfs/config
+    [ -f "$GB" ] && sed -i 's|^#\?GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS=.*|GRUB_BTRFS_SNAPSHOT_KERNEL_PARAMETERS="maospix.instantanea systemd.mask=systemd-remount-fs.service"|' "$GB"
+    grub-mkconfig -o /boot/grub/grub.cfg
+fi
 
 # 5. Pantalla de acceso: greeter de Noctalia sobre greetd
 paso "pantalla de acceso"
@@ -73,17 +121,6 @@ install -d -o greeter -g greeter /var/lib/noctalia-greeter 2>/dev/null || true
 
 # 6. Cortafuegos activo al arrancar
 [ -f /etc/ufw/ufw.conf ] && sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
-
-# 7. En VirtualBox: herramientas de invitado (portapapeles, resolución automática)
-if [ "$(systemd-detect-virt 2>/dev/null)" = "oracle" ]; then
-    paso "VirtualBox detectado: herramientas de invitado"
-    pacman -S --noconfirm --needed virtualbox-guest-utils && systemctl enable vboxservice.service
-    # vmwgfx (VMSVGA) se cuelga al arrancar sin aceleración 3D y con 3D puede colgar el anfitrión
-    if ! grep -q 'nomodeset' /etc/default/grub; then
-        sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nomodeset"/' /etc/default/grub
-        grub-mkconfig -o /boot/grub/grub.cfg
-    fi
-fi
 
 paso "listo"
 exit 0

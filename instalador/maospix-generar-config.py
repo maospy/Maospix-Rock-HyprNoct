@@ -3,7 +3,7 @@
 
 Usa los modelos del propio archinstall para que el JSON tenga siempre el formato
 de la versión instalada en la ISO. Disposición fija (estilo Omarchy):
-disco entero, partición de arranque FAT32 de 1 GiB en /boot y el resto en Btrfs
+disco entero, partición de arranque FAT32 de 1 GiB en /boot (Limine o GRUB) y el resto en Btrfs
 con subvolúmenes (@, @home, @log, @pkg), compresión zstd y snapshots con Snapper.
 
 La contraseña llega por la variable de entorno MAOSPIX_CLAVE (no por argumentos,
@@ -12,6 +12,8 @@ para que no aparezca en la lista de procesos).
 import argparse
 import json
 import os
+import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -82,7 +84,10 @@ def main() -> None:
     p.add_argument('--equipo', default='maospix')
     p.add_argument('--zona', default='America/Asuncion')
     p.add_argument('--teclado', default='la-latin1', help='mapa de teclado de consola')
+    p.add_argument('--xkb', default='', help='distribución XKB para Hyprland (latam, es, us…)')
+    p.add_argument('--variante', default='', help='variante XKB (intl…), opcional')
     p.add_argument('--idioma', default='es_PY.UTF-8')
+    p.add_argument('--cargador', choices=['limine', 'grub'], default='limine')
     p.add_argument('--salida', required=True)
     a = p.parse_args()
 
@@ -95,11 +100,22 @@ def main() -> None:
         for linea in PAQUETES.read_text().splitlines()
         if linea.split('#')[0].strip()
     ]
+    # En VirtualBox, sus herramientas de invitado (en una PC real no hacen falta)
+    virt = subprocess.run(['systemd-detect-virt'], capture_output=True, text=True).stdout.strip()
+    if virt == 'oracle':
+        paquetes.append('virtualbox-guest-utils')
+
+    post = ['/usr/lib/maospix/maospix-post-instalacion', a.usuario, a.xkb, a.variante]
 
     config = {
         'archinstall-language': 'English',
         'script': 'guided',
-        'bootloader_config': {'bootloader': 'Grub', 'uki': False, 'removable': True},
+        # removable: el arranque queda en EFI/BOOT/BOOTX64.EFI (funciona aunque la BIOS olvide sus entradas)
+        'bootloader_config': {
+            'bootloader': 'Limine' if a.cargador == 'limine' else 'Grub',
+            'uki': False,
+            'removable': True,
+        },
         'disk_config': disposicion_disco(a.disco).json(),
         'hostname': a.equipo,
         'kernels': ['linux', 'linux-lts'],
@@ -110,9 +126,7 @@ def main() -> None:
         'services': SERVICIOS,
         'swap': {'enabled': True, 'algorithm': 'zstd'},
         'timezone': a.zona,
-        'custom_commands': [
-            f'/usr/lib/maospix/maospix-post-instalacion {a.usuario}',
-        ],
+        'custom_commands': [shlex.join(post)],
     }
 
     credenciales = {

@@ -1,16 +1,21 @@
 #!/usr/bin/env bash
-# Construye la ISO de Maospix-ARCH-HYPR-NOCT.
+# Construye la ISO (instalador sin internet) de Maospix-ARCH-HYPR-NOCT.
 # Uso (como usuario normal, en una terminal: pedirá la contraseña de sudo una vez):
 #     bash iso/construir.sh 2>&1 | tee ~/maospix-iso.log
 # Resultado: ~/maospix-iso-salida/maospix-arch-hypr-noct-FECHA-x86_64.iso (+ .sha256)
+#
+# La ISO lleva dentro un repo con TODOS los paquetes del sistema instalado (y sus dependencias),
+# descargados en cada construcción a una caché que se conserva entre construcciones
+# (/var/cache/maospix-iso-paquetes), así que solo se baja lo que cambió.
 set -euo pipefail
 
 REPO=$(dirname -- "$(dirname -- "$(realpath -e -- "${BASH_SOURCE[0]}")")")
 TRABAJO="${MAOSPIX_TRABAJO:-$HOME/maospix-iso-trabajo}"
 SALIDA="${MAOSPIX_SALIDA:-$HOME/maospix-iso-salida}"
+CACHE="${MAOSPIX_CACHE:-/var/cache/maospix-iso-paquetes}"
 
-[[ $EUID -ne 0 ]] || { echo "Ejecutar como usuario normal (el script usa sudo solo para mkarchiso)." >&2; exit 1; }
-for h in mkarchiso makepkg repo-add sha256sum; do
+[[ $EUID -ne 0 ]] || { echo "Ejecutar como usuario normal (el script usa sudo solo para lo que lo necesita)." >&2; exit 1; }
+for h in mkarchiso makepkg repo-add sha256sum paccache; do
     command -v "$h" >/dev/null || { echo "Falta $h. Instalar: sudo pacman -S --needed archiso base-devel pacman-contrib" >&2; exit 1; }
 done
 
@@ -18,7 +23,7 @@ echo "==> Limpiando el área de trabajo $TRABAJO"
 if [[ -d "$TRABAJO" ]]; then sudo rm -rf -- "$TRABAJO"; fi
 mkdir -p "$TRABAJO"/{paquete,repo} "$SALIDA"
 
-echo "==> 1/4 Construyendo el paquete maospix-arch-hypr-noct"
+echo "==> 1/5 Construyendo el paquete maospix-arch-hypr-noct"
 # makepkg toma los archivos del repo ($startdir/..): se copia el repo entero a un lugar temporal
 mkdir -p "$TRABAJO/fuente"
 tar -C "$REPO" --exclude=./.git --exclude=./referencia-kit --exclude=./paquete/pkg --exclude=./paquete/src \
@@ -27,41 +32,68 @@ tar -C "$REPO" --exclude=./.git --exclude=./referencia-kit --exclude=./paquete/p
 repo-add -q "$TRABAJO/repo/maospix-local.db.tar.gz" "$TRABAJO"/repo/*.pkg.tar.zst
 ls -1 "$TRABAJO/repo"
 
-echo "==> 2/4 Preparando el perfil"
+echo "==> 2/5 Preparando el perfil"
 PERFIL="$TRABAJO/perfil"
 cp -a "$REPO/iso/perfil" "$PERFIL"
 sed -i "s|@REPO_LOCAL@|$TRABAJO/repo|" "$PERFIL/pacman.conf"
-# Repo local dentro de la ISO (lo usa el instalador)
-install -d "$PERFIL/airootfs/opt/maospix/repo"
-cp -a "$TRABAJO"/repo/. "$PERFIL/airootfs/opt/maospix/repo/"
 # Tema MaosPix para el GRUB de la ISO (UEFI): mkarchiso copia grub/ a /boot/grub de la ISO
 install -d "$PERFIL/grub/themes"
 cp -r "$REPO/assets/boot/grub/maospix" "$PERFIL/grub/themes/maospix"
-# Módulo smbios para que el GRUB del live detecte VirtualBox (ver grub/grub.cfg)
+# Módulo smbios para que el GRUB de la ISO detecte VirtualBox (ver grub/grub.cfg)
 install -Dm644 /usr/lib/grub/x86_64-efi/smbios.mod "$PERFIL/grub/x86_64-efi/smbios.mod"
 # Instalador
 install -Dm755 "$REPO/instalador/maospix-instalar" "$PERFIL/airootfs/usr/local/bin/maospix-instalar"
 install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/paquetes.txt" \
                -t "$PERFIL/airootfs/usr/share/maospix/instalador/"
+# Lista de lo que hay que meter en el repo de la ISO: paquetes del sistema + los que pone archinstall
+LISTA="$TRABAJO/paquetes-instalacion.txt"
+cat "$REPO/instalador/paquetes.txt" "$REPO/iso/paquetes-extra-instalacion.txt" | \
+    sed 's/#.*//' | tr -s ' \t' '\n' | sed '/^$/d' | sort -u > "$LISTA"
+echo "    $(wc -l < "$LISTA") paquetes pedidos (más sus dependencias)"
 
-# ISO de prueba: deja entrar por SSH a liveuser con la clave de esta PC (para revisar registros).
+# ISO de prueba: deja entrar por SSH como root con la clave de esta PC (para revisar registros).
 # Para una ISO pública: MAOSPIX_DEPURACION=0 bash iso/construir.sh
 if [[ "${MAOSPIX_DEPURACION:-1}" == 1 && -s "$HOME/.ssh/id_ed25519.pub" ]]; then
-    echo "    (ISO de PRUEBA: con acceso SSH de depuración para liveuser)"
-    install -Dm644 "$HOME/.ssh/id_ed25519.pub" "$PERFIL/airootfs/etc/maospix-depuracion/authorized_keys"
+    echo "    (ISO de PRUEBA: con acceso SSH de depuración para root)"
+    install -Dm600 "$HOME/.ssh/id_ed25519.pub" "$PERFIL/airootfs/root/.ssh/authorized_keys"
+    sed -i 's|^file_permissions=(|file_permissions=(\n  ["/root/.ssh"]="0:0:700"\n  ["/root/.ssh/authorized_keys"]="0:0:600"|' \
+        "$PERFIL/profiledef.sh"
 fi
 
-echo "==> 3/4 mkarchiso (pide sudo una sola vez; tarda bastante)"
+echo "==> 3/5 y 4/5: repo sin internet y mkarchiso (pide sudo una sola vez; tarda bastante)"
 # Todo lo que necesita root va en una sola llamada a sudo: si no, tras ~20 min de mkarchiso
 # el permiso de sudo ya expiró y pediría la contraseña otra vez al final.
 U_ID=$(id -u); G_ID=$(id -g)
 sudo sh -c '
-    unshare --mount --propagation private -- mkarchiso -v -w "$1/work" -o "$1/iso" "$2" || exit 1
-    chown -R "$3:$4" "$1/iso"
-    rm -rf -- "$1/work"
-' maospix "$TRABAJO" "$PERFIL" "$U_ID" "$G_ID"
+    set -e
+    T=$1 P=$2 U=$3 G=$4 CACHE=$5 LISTA=$6
+    OFF="$P/airootfs/opt/maospix/repo"
+    DB="$T/pacman-db"
+    mkdir -p "$DB" "$CACHE" "$OFF"
+    # Base de datos de pacman vacía: así -Sw descarga TODAS las dependencias, no solo lo que falta aquí
+    PAC="pacman --config $P/pacman.conf --dbpath $DB --cachedir $CACHE --logfile $T/pacman-descarga.log --noconfirm"
+    echo "==> 3/5 Descargando los paquetes del sistema a la caché $CACHE"
+    $PAC -Sy >/dev/null
+    $PAC -Sw --needed $(cat "$LISTA")
+    echo "    Copiando al repo de la ISO…"
+    $PAC -Sp --print-format "%f" $(cat "$LISTA") > "$T/archivos.txt"
+    while read -r f; do
+        if [ -f "$CACHE/$f" ]; then cp "$CACHE/$f" "$OFF/"
+        elif [ -f "$T/repo/$f" ]; then cp "$T/repo/$f" "$OFF/"
+        else echo "FALTA $f" >&2; exit 1; fi
+    done < "$T/archivos.txt"
+    repo-add -q "$OFF/maospix-local.db.tar.gz" "$OFF"/*.pkg.tar.zst
+    echo "    $(wc -l < "$T/archivos.txt") paquetes, $(du -sh "$OFF" | cut -f1) en el repo de la ISO"
+    # En la caché se queda solo la última versión de cada paquete
+    paccache -q -r -k1 -c "$CACHE" || true
 
-echo "==> 4/4 Resultado"
+    echo "==> 4/5 mkarchiso"
+    unshare --mount --propagation private -- mkarchiso -v -w "$T/work" -o "$T/iso" "$P"
+    chown -R "$U:$G" "$T/iso"
+    rm -rf -- "$T/work" "$DB"
+' maospix "$TRABAJO" "$PERFIL" "$U_ID" "$G_ID" "$CACHE" "$LISTA"
+
+echo "==> 5/5 Resultado"
 # Las ISOs anteriores pasan a anteriores/ para que en la carpeta quede solo la nueva
 mkdir -p "$SALIDA/anteriores"
 find "$SALIDA" -maxdepth 1 -name '*.iso*' -exec mv -t "$SALIDA/anteriores/" {} +

@@ -4,7 +4,7 @@
 # Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
 
 pkgname=maospix-arch-hypr-noct
-pkgver=2026.12.06
+pkgver=2026.12.07
 pkgrel=1
 pkgdesc="Maospix-ARCH-HYPR-NOCT: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
 arch=('any')
@@ -25,7 +25,7 @@ depends=(
   # Sistema
   'brightnessctl' 'ddcutil' 'gnome-keyring' 'xorg-xhost'
   'python' 'git' 'curl'
-  'grub' 'plymouth'
+  'plymouth' 'btrfs-progs'                 # el gestor de arranque (Limine o GRUB) lo pone archinstall
 )
 optdepends=(
   'intel-ucode: microcódigo Intel'
@@ -84,6 +84,12 @@ package() {
   install -Dm644 sistema/etc/greetd-config.toml "$pkgdir/usr/share/maospix/greetd-config.toml"
   install -Dm755 sistema/maospix-post-instalacion -t "$pkgdir/usr/lib/maospix/"
   install -Dm644 sistema/hooks/*.hook -t "$pkgdir/usr/share/libalpm/hooks/"
+
+  # Limine: unidades que mantienen las instantáneas en el menú, y hook del initramfs
+  # para arrancar instantáneas (de solo lectura) con una capa temporal en RAM
+  install -Dm644 sistema/systemd/*.path sistema/systemd/*.service -t "$pkgdir/usr/lib/systemd/system/"
+  install -Dm644 sistema/initcpio/maospix-instantanea "$pkgdir/usr/lib/initcpio/install/maospix-instantanea"
+  install -Dm755 sistema/initcpio/instantanea-capa -t "$pkgdir/usr/lib/maospix/"
   install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
 
   # Documentación y créditos

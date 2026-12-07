@@ -93,20 +93,5 @@ zsh
 gum
 python
 
-# ---- Escritorio MaosPix (el paquete arrastra Hyprland, Noctalia, kitty, Chromium, etc.)
-maospix-arch-hypr-noct
+# ---- Red del instalador (Wi-Fi fácil con nmcli)
 networkmanager
-pipewire
-pipewire-alsa
-pipewire-pulse
-wireplumber
-pavucontrol
-bluez
-bluez-utils
-mesa
-vulkan-intel
-vulkan-radeon
-intel-media-driver
-udisks2
-gvfs
-ntfs-3g

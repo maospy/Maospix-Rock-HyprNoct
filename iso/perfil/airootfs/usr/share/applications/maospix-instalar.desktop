@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Instalar Maospix-ARCH-HYPR-NOCT
-Comment=Instala MaosPix en el disco
-Exec=kitty --class maospix-instalar --title "Instalar MaosPix" -e maospix-instalar
-Icon=maospix
-Terminal=false
-Categories=System;
