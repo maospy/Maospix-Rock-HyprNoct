@@ -34,6 +34,15 @@ esac
 sed -i '/^KEYMAP=/d;/^XKBLAYOUT=/d;/^XKBVARIANT=/d;/^XKBMODEL=/d;/^XKBOPTIONS=/d' /etc/vconsole.conf
 printf 'KEYMAP=%s\nXKBLAYOUT=%s\nXKBMODEL=pc105\nXKBOPTIONS=terminate:ctrl_alt_bksp\n' "$KEYMAP" "$XKB" >> /etc/vconsole.conf
 [ -n "$VARIANTE" ] && printf 'XKBVARIANT=%s\n' "$VARIANTE" >> /etc/vconsole.conf
+# El mismo teclado para la pantalla de acceso (SDDM dibuja con X11 y no lee vconsole.conf):
+# si no, la contraseña se teclearía con el teclado de EE. UU.
+install -d /etc/X11/xorg.conf.d
+{
+    printf 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n'
+    printf '    Option "XkbLayout" "%s"\n    Option "XkbModel" "pc105"\n' "$XKB"
+    [ -n "$VARIANTE" ] && printf '    Option "XkbVariant" "%s"\n' "$VARIANTE"
+    printf 'EndSection\n'
+} > /etc/X11/xorg.conf.d/00-keyboard.conf
 
 # 1b. Repositorios normales de Arch. archinstall copia el pacman.conf de la ISO, que solo tiene
 #     el repo local del instalador (/opt/maospix/repo, que no existe en el sistema instalado).
@@ -150,20 +159,16 @@ else
     grub-mkconfig -o /boot/grub/grub.cfg
 fi
 
-# 5. Pantalla de acceso: greeter de Noctalia sobre greetd
+# 5. Pantalla de acceso: SDDM con el tema MaosPix (/usr/lib/sddm/sddm.conf.d/maospix.conf, del paquete).
+#    Su PAM (/etc/pam.d/sddm) ya abre el depósito de claves (gnome-keyring) con la contraseña de
+#    inicio de sesión: Chromium y otras apps no piden crear ni desbloquear un "depósito de claves".
 paso "pantalla de acceso"
-install -Dm644 /usr/share/maospix/greetd-config.toml /etc/greetd/config.toml
-usermod -d /var/lib/noctalia-greeter greeter 2>/dev/null || true
-# Depósito de claves (gnome-keyring) abierto con la contraseña de inicio de sesión: así Chromium
-# y otras apps no piden crear ni desbloquear un "depósito de claves" al entrar.
-P=/etc/pam.d/greetd
-if [ -f "$P" ] && ! grep -q pam_gnome_keyring "$P"; then
-    sed -i '/^auth.*include/a auth       optional     pam_gnome_keyring.so' "$P"
-    sed -i '/^session.*include/a session    optional     pam_gnome_keyring.so auto_start' "$P"
-fi
+# Que cambiar la contraseña con passwd cambie también la del depósito de claves
 grep -q pam_gnome_keyring /etc/pam.d/passwd 2>/dev/null || \
     echo 'password   optional     pam_gnome_keyring.so' >> /etc/pam.d/passwd
-install -d -o greeter -g greeter /var/lib/noctalia-greeter 2>/dev/null || true
+# Restos de instalaciones anteriores con greetd
+systemctl disable greetd.service 2>/dev/null || true
+systemctl enable sddm.service
 
 # 6. Cortafuegos activo al arrancar
 [ -f /etc/ufw/ufw.conf ] && sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf

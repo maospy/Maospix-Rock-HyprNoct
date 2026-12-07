@@ -36,7 +36,7 @@ from archinstall.lib.models.users import Password
 
 PAQUETES = Path('/usr/share/maospix/instalador/paquetes.txt')
 SERVICIOS = [
-    'NetworkManager', 'bluetooth', 'greetd', 'ufw', 'fstrim.timer',
+    'NetworkManager', 'bluetooth', 'sddm', 'ufw', 'fstrim.timer',
     'power-profiles-daemon', 'systemd-timesyncd',
 ]
 
