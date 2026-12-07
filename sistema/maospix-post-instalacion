@@ -61,6 +61,26 @@ chsh -s /usr/bin/fish "$USUARIO" >/dev/null
 # 3. initramfs portable (sin autodetect) con Plymouth y arranque de instantáneas
 paso "initramfs y Plymouth"
 sed -i 's/^HOOKS=.*/HOOKS=(base systemd microcode modconf kms keyboard sd-vconsole block plymouth filesystems maospix-instantanea)/' /etc/mkinitcpio.conf
+# KMS temprano: el driver de la tarjeta de ESTE equipo se carga en el initramfs. Si no, Plymouth
+# arranca con la imagen básica de la BIOS y la pierde cuando el driver real carga más tarde
+# (visto en una Radeon R7 430: pantalla blanca con puntos en vez del escudo MaosPix).
+# NVIDIA se deja fuera (nouveau y el driver propietario no conviven bien en el initramfs).
+KMS=""
+for d in /sys/bus/pci/devices/*; do
+    case "$(cat "$d/class" 2>/dev/null)" in 0x0300*|0x0380*) ;; *) continue ;; esac
+    case "$(cat "$d/vendor" 2>/dev/null)" in
+        0x1002)  # AMD: amdgpu (GCN y posteriores, incluidas SI/CIK) o radeon (más antiguas)
+            if modprobe -R "$(cat "$d/modalias")" 2>/dev/null | grep -qx amdgpu; then m=amdgpu; else m=radeon; fi ;;
+        0x8086)  m=i915 ;;
+        *)       m="" ;;
+    esac
+    [ -n "$m" ] && case " $KMS " in *" $m "*) ;; *) KMS="$KMS $m" ;; esac
+done
+KMS="${KMS# }"
+if [ -n "$KMS" ]; then
+    paso "KMS temprano: $KMS"
+    sed -i "s/^MODULES=.*/MODULES=($KMS)/" /etc/mkinitcpio.conf
+fi
 # Sin autodetect la imagen normal ya sirve para cualquier PC: la "fallback" sobra y ocupa /boot
 for preset in /etc/mkinitcpio.d/*.preset; do
     sed -i "s/^PRESETS=.*/PRESETS=('default')/" "$preset"
@@ -83,7 +103,7 @@ LIMINE_CONF="$(find /boot -maxdepth 3 -iname limine.conf 2>/dev/null | head -1)"
 if [ -n "$LIMINE_CONF" ]; then
     paso "Limine"
     CMD="$(sed -n 's/^[[:space:]]*cmdline:[[:space:]]*//p' "$LIMINE_CONF" | head -1)"
-    case " $CMD " in *" splash "*) ;; *) CMD="$CMD quiet splash" ;; esac
+    for t in quiet splash; do case " $CMD " in *" $t "*) ;; *) CMD="$CMD $t" ;; esac; done
     case " $CMD " in *" nomodeset "*) ;; *) CMD="$CMD$EXTRA" ;; esac
     install -Dm644 /usr/share/grub/themes/maospix/background.png /boot/maospix/fondo.png
     cat > /etc/default/maospix-limine <<EOF
@@ -117,7 +137,10 @@ else
     ajustar GRUB_GFXPAYLOAD_LINUX keep
     ajustar GRUB_DISABLE_OS_PROBER false
     ajustar GRUB_TOP_LEVEL "'/boot/vmlinuz-linux'"
-    grep -q 'splash' "$G" || sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 quiet splash"/' "$G"
+    for t in quiet splash; do
+        grep -q "^GRUB_CMDLINE_LINUX_DEFAULT=.*\b$t\b" "$G" || \
+            sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=\"\\(.*\\)\"/GRUB_CMDLINE_LINUX_DEFAULT=\"\\1 $t\"/" "$G"
+    done
     if [ -n "$EXTRA" ] && ! grep -q 'nomodeset' "$G"; then
         sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=\"\\(.*\\)\"/GRUB_CMDLINE_LINUX_DEFAULT=\"\\1$EXTRA\"/" "$G"
     fi
