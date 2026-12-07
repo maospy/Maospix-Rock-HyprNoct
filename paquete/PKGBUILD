@@ -65,7 +65,10 @@ package() {
   install -d "$pkgdir/usr/share/icons"
   cp -r assets/cursors "$pkgdir/usr/share/icons/Bibata-Modern-Ice"
   # (No se instala /usr/share/icons/default/index.theme: pertenece a default-cursors.
-  #  El cursor se elige con XCURSOR_THEME/HYPRCURSOR_THEME en uwsm/env y en GTK settings.ini.)
+  #  El cursor se elige con XCURSOR_THEME/HYPRCURSOR_THEME en uwsm/env, en GTK settings.ini
+  #  y en ~/.icons/default del usuario, como en la edición anterior.)
+  printf '[Icon Theme]\nInherits=Bibata-Modern-Ice\n' | \
+    install -Dm644 /dev/stdin "$pkgdir/usr/share/maospix/skel/.icons/default/index.theme"
 
   # Arranque: temas de GRUB y Plymouth
   install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
