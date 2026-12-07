@@ -11,5 +11,5 @@ hl.monitor({
     output    = MONITOR1,
     mode      = "preferred",
     position  = "auto",
-    scale     = "auto",
+    scale     = "1",   -- MaosPix: "auto" elegía 2 en pantallas sin EDID (VMs, algunos monitores VGA)
 })
