@@ -52,6 +52,7 @@ mmc-utils
 modemmanager
 mtools
 nano
+nbd
 nfs-utils
 nilfs-utils
 ntfsprogs
