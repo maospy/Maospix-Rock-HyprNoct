@@ -17,7 +17,7 @@
     "separator",
     { "type": "os",       "key": "  Sistema" },
     { "type": "kernel",   "key": "  Kernel" },
-    { "type": "custom",   "key": "  Base", "format": "Arch Linux. ¡Gracias!" },
+    { "type": "custom",   "key": "  Base", "format": "Arch Linux" },
     { "type": "wm",       "key": "  Escritorio" },
     { "type": "packages", "key": "  Paquetes" },
     { "type": "shell",    "key": "  Shell" },

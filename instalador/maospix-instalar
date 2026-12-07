@@ -64,7 +64,7 @@ hay_internet() { [[ $(nmcli -t networking connectivity check 2>/dev/null) == ful
 
 # ---------------------------------------------------------------- Bienvenida
 titulo "Asistente de instalación"
-nota "Se instalará MaosPix ocupando un disco ENTERO (se borra todo lo que tenga)." \
+nota "Bienvenido. En 7 pasos cortos dejamos MaosPix instalado en tu equipo." \
      "No hace falta internet: todo lo necesario viene dentro de la ISO."
 echo
 gum confirm --affirmative "Empezar" --negative "Salir" "¿Continuar?" || cancelar
@@ -214,9 +214,11 @@ done
 hay_internet && bien "Conectado a internet ✓"
 
 # ---------------------------------------------------------------- 4. Disco
-# Disco de la ISO (para no ofrecerlo)
-ISO_DEV=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null | xargs -r lsblk -no PKNAME 2>/dev/null | head -1)
-mapfile -t DISCOS < <(lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk -v iso="/dev/$ISO_DEV" '$2=="disk" && $1!=iso {$2=""; print}' | grep -v -E '^/dev/(zram|loop|sr)' | tr -s ' ')
+# Disco(s) de donde arrancó la ISO, para no ofrecerlos. lsblk -s sigue la cadena hacia abajo,
+# así que también funciona con Ventoy (/dev/mapper/ventoy → partición → disco del USB).
+ISO_SRC=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null)
+ISO_DISCOS=" $( [[ -n $ISO_SRC ]] && lsblk -lnspo NAME,TYPE "$ISO_SRC" 2>/dev/null | awk '$2=="disk"{print $1}' | tr '\n' ' ') "
+mapfile -t DISCOS < <(lsblk -dnpo NAME,TYPE,SIZE,MODEL | awk -v iso="$ISO_DISCOS" '$2=="disk" && index(iso, " "$1" ")==0 {$2=""; print}' | grep -v -E '^/dev/(zram|loop|sr)' | tr -s ' ')
 if [[ ${#DISCOS[@]} -eq 0 ]]; then
     titulo "No hay discos disponibles"; aviso "No se encontró ningún disco donde instalar."; exit 1
 fi
@@ -275,16 +277,44 @@ if hay_internet; then
         timeout 60 reflector --save /etc/pacman.d/mirrorlist --protocol https --latest 20 --sort rate || true
 fi
 
-# Sin internet: --offline (no comprueba la conexión), --skip-ntp y --skip-wkd (no espera la hora ni el llavero)
+# Sin internet: --offline (no comprueba la conexión), --skip-ntp y --skip-wkd (no espera la hora ni el llavero).
+# archinstall escribe en un registro y aquí se muestra solo una barra de progreso con el logo.
+REGISTRO=/var/log/maospix-instalacion.log
 archinstall --config "$DIR_CONF/user_configuration.json" --creds "$DIR_CONF/user_credentials.json" \
-    --silent --skip-version-check --offline --skip-ntp --skip-wkd
-RES=$?
+    --silent --skip-version-check --offline --skip-ntp --skip-wkd >"$REGISTRO" 2>&1 </dev/null &
+PID=$!
+# Paquetes que se van a instalar (aprox.): los del repo de la ISO
+TOTAL=$(ls /opt/maospix/repo/*.pkg.tar.zst 2>/dev/null | wc -l); (( TOTAL > 20 )) || TOTAL=650
+printf '\e[?25l\e7'                       # sin cursor; recordar esta posición de la pantalla
+while kill -0 "$PID" 2>/dev/null; do
+    TXT=$(tr '\r' '\n' <"$REGISTRO" 2>/dev/null)
+    N=$(grep -oE 'installing [A-Za-z0-9@_+.-]+' <<<"$TXT" | sed 's/\.*$//' | sort -u | wc -l)
+    PASO=$(grep -o '==> MaosPix: .*' <<<"$TXT" | tail -1)
+    if [[ -n $PASO ]]; then
+        PCT=95; ACCION="Configurando MaosPix: ${PASO#==> MaosPix: }"
+    elif (( N == 0 )); then
+        PCT=2; ACCION="Preparando el disco…"
+    else
+        PCT=$(( 3 + 90 * N / TOTAL )); (( PCT > 93 )) && PCT=93
+        ULT=$(grep -oE 'installing [A-Za-z0-9@_+.-]+' <<<"$TXT" | tail -1 | sed 's/^installing //; s/\.*$//')
+        ACCION="Instalando paquetes: $N de unos $TOTAL ($ULT)"
+    fi
+    LLENO=$(( PCT * 50 / 100 ))
+    BARRA=$(printf '%*s' "$LLENO" '' | sed 's/ /█/g')$(printf '%*s' $(( 50 - LLENO )) '' | sed 's/ /░/g')
+    printf '\e8\e[J'
+    gum style --foreground "$CIAN" --margin "0 2" "$BARRA  $PCT%"
+    gum style --foreground "$GRIS" --margin "0 2" "${ACCION:0:90}"
+    sleep 1
+done
+wait "$PID"; RES=$?
+printf '\e8\e[J\e[?25h'
 rm -f "$DIR_CONF/user_credentials.json"
 
 if [[ $RES -ne 0 ]]; then
     titulo "La instalación falló"
     aviso "archinstall terminó con error ($RES)."
-    nota "Registro: /var/log/archinstall/install.log" "Saca una foto de los últimos mensajes de arriba."
+    tail -n 25 "$REGISTRO"
+    nota "Registro completo: $REGISTRO y /var/log/archinstall/install.log" "Saca una foto de esta pantalla."
     exit 1
 fi
 

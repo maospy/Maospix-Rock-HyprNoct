@@ -131,6 +131,15 @@ fi
 paso "pantalla de acceso"
 install -Dm644 /usr/share/maospix/greetd-config.toml /etc/greetd/config.toml
 usermod -d /var/lib/noctalia-greeter greeter 2>/dev/null || true
+# Depósito de claves (gnome-keyring) abierto con la contraseña de inicio de sesión: así Chromium
+# y otras apps no piden crear ni desbloquear un "depósito de claves" al entrar.
+P=/etc/pam.d/greetd
+if [ -f "$P" ] && ! grep -q pam_gnome_keyring "$P"; then
+    sed -i '/^auth.*include/a auth       optional     pam_gnome_keyring.so' "$P"
+    sed -i '/^session.*include/a session    optional     pam_gnome_keyring.so auto_start' "$P"
+fi
+grep -q pam_gnome_keyring /etc/pam.d/passwd 2>/dev/null || \
+    echo 'password   optional     pam_gnome_keyring.so' >> /etc/pam.d/passwd
 install -d -o greeter -g greeter /var/lib/noctalia-greeter 2>/dev/null || true
 
 # 6. Cortafuegos activo al arrancar
