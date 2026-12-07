@@ -47,8 +47,16 @@ install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/pa
                -t "$PERFIL/airootfs/usr/share/maospix/instalador/"
 # Lista de lo que hay que meter en el repo de la ISO: paquetes del sistema + los que pone archinstall
 LISTA="$TRABAJO/paquetes-instalacion.txt"
-cat "$REPO/instalador/paquetes.txt" "$REPO/iso/paquetes-extra-instalacion.txt" | \
-    sed 's/#.*//' | tr -s ' \t' '\n' | sed '/^$/d' | sort -u > "$LISTA"
+# El paquete MaosPix no se "descarga" (pacman no copia paquetes de repos file://): se piden sus
+# dependencias y el paquete se copia aparte al repo de la ISO.
+PKG_MAOSPIX=$(ls -1 "$TRABAJO"/repo/maospix-arch-hypr-noct-*.pkg.tar.zst)
+{
+    cat "$REPO/instalador/paquetes.txt" "$REPO/iso/paquetes-extra-instalacion.txt" | sed 's/#.*//' | tr -s ' \t' '\n'
+    bsdtar -xOf "$PKG_MAOSPIX" .PKGINFO | sed -n 's/^depend = //p' | sed 's/[<>=].*//'
+} | sed '/^$/d' | grep -vx maospix-arch-hypr-noct | sort -u > "$LISTA"
+# pacman.conf para descargar: el del perfil, sin el repo local
+CONF_DESCARGA="$TRABAJO/pacman-descarga.conf"
+awk '/^\[maospix-local\]/{salta=1; next} /^\[/{salta=0} !salta' "$PERFIL/pacman.conf" > "$CONF_DESCARGA"
 echo "    $(wc -l < "$LISTA") paquetes pedidos (más sus dependencias)"
 
 # ISO de prueba: deja entrar por SSH como root con la clave de esta PC (para revisar registros).
@@ -71,8 +79,7 @@ sudo sh -c '
     DB="$T/pacman-db"
     mkdir -p "$DB" "$CACHE" "$OFF"
     # Base de datos de pacman vacía: así -Sw descarga TODAS las dependencias, no solo lo que falta aquí
-    # Segunda caché: el repo con el paquete MaosPix (pacman no "descarga" de repos file://)
-    PAC="pacman --config $P/pacman.conf --dbpath $DB --cachedir $CACHE --cachedir $T/repo --logfile $T/pacman-descarga.log --noconfirm"
+    PAC="pacman --config $T/pacman-descarga.conf --dbpath $DB --cachedir $CACHE --logfile $T/pacman-descarga.log --noconfirm"
     echo "==> 3/5 Descargando los paquetes del sistema a la caché $CACHE"
     $PAC -Sy >/dev/null
     $PAC -Sw --needed $(cat "$LISTA")
@@ -80,9 +87,9 @@ sudo sh -c '
     $PAC -Sp --print-format "%f" $(cat "$LISTA") > "$T/archivos.txt"
     while read -r f; do
         if [ -f "$CACHE/$f" ]; then cp "$CACHE/$f" "$OFF/"
-        elif [ -f "$T/repo/$f" ]; then cp "$T/repo/$f" "$OFF/"
         else echo "FALTA $f" >&2; exit 1; fi
     done < "$T/archivos.txt"
+    cp "$T"/repo/*.pkg.tar.zst "$OFF/"      # el paquete MaosPix
     repo-add -q "$OFF/maospix-local.db.tar.gz" "$OFF"/*.pkg.tar.zst
     echo "    $(wc -l < "$T/archivos.txt") paquetes, $(du -sh "$OFF" | cut -f1) en el repo de la ISO"
     # En la caché se queda solo la última versión de cada paquete
