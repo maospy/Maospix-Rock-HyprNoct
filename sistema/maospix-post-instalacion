@@ -35,6 +35,20 @@ sed -i '/^KEYMAP=/d;/^XKBLAYOUT=/d;/^XKBVARIANT=/d;/^XKBMODEL=/d;/^XKBOPTIONS=/d
 printf 'KEYMAP=%s\nXKBLAYOUT=%s\nXKBMODEL=pc105\nXKBOPTIONS=terminate:ctrl_alt_bksp\n' "$KEYMAP" "$XKB" >> /etc/vconsole.conf
 [ -n "$VARIANTE" ] && printf 'XKBVARIANT=%s\n' "$VARIANTE" >> /etc/vconsole.conf
 
+# 1b. Repositorios normales de Arch. archinstall copia el pacman.conf de la ISO, que solo tiene
+#     el repo local del instalador (/opt/maospix/repo, que no existe en el sistema instalado).
+paso "repositorios de Arch"
+install -m644 /usr/share/maospix/pacman.conf /etc/pacman.conf
+# Lista de servidores: si quedó sin ninguno activo, se ponen unos mundiales (reflector la mejora luego)
+if ! grep -q '^Server' /etc/pacman.d/mirrorlist 2>/dev/null; then
+    cat > /etc/pacman.d/mirrorlist <<'EOF'
+# Servidores mundiales (con internet, mejorar con: sudo reflector --save /etc/pacman.d/mirrorlist --protocol https --latest 20 --sort rate)
+Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+Server = https://mirror.rackspace.com/archlinux/$repo/os/$arch
+Server = https://mirrors.kernel.org/archlinux/$repo/os/$arch
+EOF
+fi
+
 # 2. Configuración MaosPix en la carpeta del usuario (se creó antes que el paquete)
 paso "configuración de $USUARIO"
 cp -a /usr/share/maospix/skel/. "$HOGAR/"
