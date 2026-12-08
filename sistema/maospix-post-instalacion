@@ -197,6 +197,8 @@ grep -q pam_gnome_keyring /etc/pam.d/passwd 2>/dev/null || \
 # Restos de instalaciones anteriores con greetd
 systemctl disable greetd.service 2>/dev/null || true
 systemctl enable sddm.service
+# Teclado numérico encendido desde el arranque (consolas; SDDM y Hyprland lo hacen por su lado)
+systemctl enable maospix-numlock.service
 
 # 6. Cortafuegos activo al arrancar
 [ -f /etc/ufw/ufw.conf ] && sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf

@@ -20,6 +20,7 @@ hl.config({
         kb_variant = xkb("XKBVARIANT") or "",
         kb_model = xkb("XKBMODEL") or "",
         kb_options = xkb("XKBOPTIONS") or "",
+        numlock_by_default = true, -- MaosPix: teclado numérico encendido al entrar
     },
     -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
     -- cursor = {
