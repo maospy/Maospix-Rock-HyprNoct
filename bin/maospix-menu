@@ -21,9 +21,10 @@ confirmar() {
 
 menu_principal() {
     case "$(printf '%s\n' \
-        "Aplicaciones" "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" \
+        "Aplicaciones" "Instalar apps" "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" \
         "Configuración" "Actualizar el sistema" "Sistema" | elegir "MaosPix")" in
         "Aplicaciones")          walker ;;
+        "Instalar apps")         maospix-apps ;;
         "Temas")                 menu_temas ;;
         "Fondos")                menu_fondos ;;
         "Capturas")              menu_capturas ;;
@@ -126,6 +127,7 @@ case "${1:-}" in
     utilidades)    menu_utilidades ;;
     configuracion) menu_configuracion ;;
     atajos)        menu_atajos ;;
+    apps)          maospix-apps ;;
     sistema)       menu_sistema ;;
-    *) echo "Submenús: temas fondos capturas utilidades configuracion atajos sistema"; exit 1 ;;
+    *) echo "Submenús: temas fondos capturas utilidades configuracion atajos sistema apps"; exit 1 ;;
 esac

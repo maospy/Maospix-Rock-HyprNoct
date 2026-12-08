@@ -87,6 +87,9 @@ package() {
   # Selector de temas en Walker (menú de Elephant), como el de Omarchy
   install -Dm644 sistema/elephant/maospix_temas.lua -t "$pkgdir/etc/xdg/elephant/menus/"
 
+  # Catálogo de apps opcionales (menú MaosPix → Instalar apps, maospix-apps)
+  install -Dm644 sistema/apps/apps.conf -t "$pkgdir/usr/share/maospix/"
+
   # Chromium: uBlock Origin Lite se instala solo (política gestionada)
   install -Dm644 sistema/chromium/maospix.json -t "$pkgdir/etc/chromium/policies/managed/"
 
