@@ -76,8 +76,10 @@ instalar() {
     nombre=$(campo "$id" 3); paquetes=$(campo "$id" 4)
     [[ -n $paquetes ]] || { echo "No existe la app '$id'" >&2; return 1; }
     echo "==> Instalando $nombre: $paquetes"
+    # -Syu: pone al día la lista de paquetes y el sistema antes de instalar. Recién instalado (sin
+    # internet) no hay lista de paquetes, y en Arch instalar sin actualizar puede romper cosas.
     # shellcheck disable=SC2086
-    yay -S --needed --answerdiff None --answerclean None $paquetes || { echo "No se pudo instalar $nombre."; return 1; }
+    yay -Syu --needed --answerdiff None --answerclean None $paquetes || { echo "No se pudo instalar $nombre."; return 1; }
     if declare -F "despues_$id" >/dev/null; then "despues_$id"; fi
     echo "==> $nombre instalado."
     aviso "$nombre instalado"
