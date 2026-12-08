@@ -133,6 +133,7 @@ hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("maospix-captura pantalla
 
 -- Theming and Wallpaper
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
+hl.bind(mainMod .. " + ALT + W", hl.dsp.exec_cmd("maospix-widgets")) -- MaosPix: mostrar/ocultar reloj y tiempo del escritorio
 hl.bind(mainMod .. " + CONTROL + Space", hl.dsp.exec_cmd(noctCall .. "wallpaper-next")) -- MaosPix: siguiente fondo del tema (como Omarchy)
 hl.bind(mainMod .. " + CONTROL + SHIFT + Space", hl.dsp.exec_cmd("walker --provider menus:maospix_temas")) -- MaosPix: elegir tema con vista previa (como Omarchy)
 

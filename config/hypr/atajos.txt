@@ -35,6 +35,7 @@ SUPER + Z                  Ajustes de Noctalia
 SUPER + SHIFT + W          Elegir fondo (con vista previa)
 SUPER + CTRL + Espacio     Siguiente fondo del tema
 SUPER + CTRL + SHIFT + Espacio  Elegir tema (como Omarchy)
+SUPER + ALT + W            Mostrar / ocultar reloj y tiempo del escritorio
 SUPER + P                  Selector de color
 Impr Pant                  Captura de una zona
 SUPER + Impr Pant          Captura de pantalla completa

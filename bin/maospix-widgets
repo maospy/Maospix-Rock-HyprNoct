@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# maospix-widgets: muestra u oculta el reloj y el tiempo del escritorio (y lo recuerda).
+# Uso: maospix-widgets [alternar | mostrar | ocultar]
+set -u
+conf="$HOME/.config/noctalia/config.toml"
+[[ -f $conf ]] || exit 1
+
+actual=$(python3 - "$conf" <<'PY'
+import sys, tomllib
+d = tomllib.load(open(sys.argv[1], 'rb'))
+print('si' if d.get('desktop_widgets', {}).get('enabled') else 'no')
+PY
+)
+case "${1:-alternar}" in
+    mostrar) nuevo=true ;;
+    ocultar) nuevo=false ;;
+    *) [[ $actual == si ]] && nuevo=false || nuevo=true ;;
+esac
+
+# Cambia solo la línea "enabled" de la sección [desktop_widgets]; Noctalia la recarga sola
+python3 - "$conf" "$nuevo" <<'PY'
+import sys, re
+p, nuevo = sys.argv[1], sys.argv[2]
+s = open(p).read()
+m = re.search(r'(?m)^\[desktop_widgets\][^\[]*?^enabled *= *(true|false)', s)
+if m:
+    s = s[:m.start(1)] + nuevo + s[m.end(1):]
+else:
+    s = s.rstrip('\n') + '\n\n[desktop_widgets]\nenabled = ' + nuevo + '\n'
+open(p, 'w').write(s)
+PY
+if [[ $nuevo == true ]]; then
+    noctalia msg desktop-widgets-show >/dev/null 2>&1
+    noctalia msg notification-show "MaosPix" "Reloj y tiempo del escritorio: visibles" >/dev/null 2>&1
+else
+    noctalia msg desktop-widgets-hide >/dev/null 2>&1
+    noctalia msg notification-show "MaosPix" "Reloj y tiempo del escritorio: ocultos" >/dev/null 2>&1
+fi

@@ -87,7 +87,8 @@ menu_utilidades() {
 menu_configuracion() {
     case "$(printf '%s\n' "Ajustes de Noctalia" "Editar Hyprland" "Editar Noctalia" "Atajos de teclado" \
         "Recargar Hyprland" "Bienvenida al iniciar: activar / desactivar" \
-        "Acceso remoto (SSH): activar / desactivar" | elegir "Configuración")" in
+        "Acceso remoto (SSH): activar / desactivar" \
+        "Reloj y tiempo del escritorio: mostrar / ocultar" | elegir "Configuración")" in
         "Ajustes de Noctalia") noctalia msg settings-open ;;
         "Editar Hyprland")     $TERMINAL --title "Hyprland" -e micro "$HOME/.config/hypr/config/binds.lua" & ;;
         "Editar Noctalia")     $TERMINAL --title "Noctalia" -e micro "$HOME/.config/noctalia/config.toml" & ;;
@@ -97,6 +98,7 @@ menu_configuracion() {
             f="$HOME/.config/maospix/sin-bienvenida"
             if [ -e "$f" ]; then rm -f "$f"; noctalia msg notification-show "MaosPix" "Bienvenida activada"
             else mkdir -p "${f%/*}"; touch "$f"; noctalia msg notification-show "MaosPix" "Bienvenida desactivada"; fi ;;
+        "Reloj y tiempo del escritorio: mostrar / ocultar") maospix-widgets ;;
         "Acceso remoto (SSH): activar / desactivar")
             # Enciende o apaga sshd y abre o cierra el puerto 22 del cortafuegos (pide la contraseña)
             if systemctl is-active --quiet sshd; then en_terminal "sudo maospix-ssh desactivar"
