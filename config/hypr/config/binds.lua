@@ -128,6 +128,8 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print",               hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+hl.bind("SHIFT + Print",           hl.dsp.exec_cmd("maospix-captura zona"))     -- MaosPix: zona, guardada directo (sin editor)
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd("maospix-captura pantalla")) -- MaosPix: pantalla, guardada directo
 
 -- Theming and Wallpaper
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))

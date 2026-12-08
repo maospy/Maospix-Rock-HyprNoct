@@ -17,7 +17,7 @@ depends=(
   'qtile'                                    # sesión de respaldo
   # Aplicaciones
   'kitty' 'dolphin' 'kde-cli-tools' 'gnome-text-editor' 'gnome-calculator'
-  'chromium' 'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard'
+  'chromium' 'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
   'fastfetch' 'micro' 'btop' 'fish'
   # Apariencia
   'adw-gtk-theme' 'qt6ct' 'nwg-look' 'breeze-icons'

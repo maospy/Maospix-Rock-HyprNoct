@@ -38,6 +38,8 @@ SUPER + CTRL + SHIFT + Espacio  Elegir tema (como Omarchy)
 SUPER + P                  Selector de color
 Impr Pant                  Captura de una zona
 SUPER + Impr Pant          Captura de pantalla completa
+SHIFT + Impr Pant          Captura de una zona, guardada directo (sin editor)
+SUPER + SHIFT + Impr Pant  Captura de pantalla completa, guardada directo
 SUPER + L                  Bloquear
 SUPER + ALT + C            Menú de sesión (apagar, reiniciar…)
 CTRL + SHIFT + Esc         Monitor del sistema (btop)
