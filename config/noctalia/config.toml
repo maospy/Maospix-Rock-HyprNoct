@@ -41,7 +41,7 @@ thickness = 35
 
     [[bar.default.capsule_group]]
     id = "derecha"
-    members = [ "media", "tray", "notifications", "ssh", "network", "volume", "session" ]
+    members = [ "media", "tray", "notifications", "captura", "ssh", "network", "volume", "session" ]
     border = "primary"
     fill = "surface"
     opacity = 0.95
@@ -160,6 +160,16 @@ title_scroll = "on_hover"
 [widget.ssh]
 # MaosPix: interruptor de acceso remoto (complemento en ~/.local/share/noctalia/plugins/maospix-ssh)
 type = "maospix/ssh:ssh"
+
+[widget.captura]
+# MaosPix: captura de pantalla desde la barra (para teclados sin la tecla Impr Pant)
+type = "custom_button"
+glyph = "screenshot"
+tooltip = "Captura de pantalla\nClic: elegir una zona\nClic derecho: pantalla completa"
+
+    [widget.captura.actions]
+    left = "screenshot-region"
+    right = "screenshot-fullscreen"
 
 [widget.network]
 color = "secondary"
