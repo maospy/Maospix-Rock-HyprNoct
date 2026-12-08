@@ -32,6 +32,7 @@ bluez-utils
 # Red
 networkmanager
 openssh
+inetutils                   # hostname, telnet, ftp…
 ufw
 
 # Arranque y snapshots
