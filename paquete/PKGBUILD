@@ -96,6 +96,8 @@ package() {
   # Identidad del sistema, variables para NVIDIA y hooks de pacman
   install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
   install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
+  # Accesos al menú de aplicaciones de las apps de terminal (Claude Code, Codex, OpenCode)
+  install -Dm644 sistema/applications/*.desktop -t "$pkgdir/usr/share/applications/"
   # Interruptor de SSH: acción de polkit (pide la contraseña) y complemento de la barra de Noctalia
   install -Dm644 sistema/etc/polkit-org.maospix.ssh.policy "$pkgdir/usr/share/polkit-1/actions/org.maospix.ssh.policy"
   install -d "$pkgdir/usr/share/maospix/skel/.local/share/noctalia/plugins"
