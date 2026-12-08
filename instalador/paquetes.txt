@@ -31,6 +31,8 @@ bluez-utils
 
 # Red
 networkmanager
+wireless-regdb              # reglas de WiFi por país (canales y potencia permitidos)
+iw                          # herramienta de WiFi (iw dev wlan0 link)
 openssh
 inetutils                   # hostname, telnet, ftp…
 htop
