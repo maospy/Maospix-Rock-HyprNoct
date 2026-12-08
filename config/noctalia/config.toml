@@ -41,7 +41,7 @@ thickness = 35
 
     [[bar.default.capsule_group]]
     id = "derecha"
-    members = [ "media", "tray", "notifications", "network", "volume", "session" ]
+    members = [ "media", "tray", "notifications", "ssh", "network", "volume", "session" ]
     border = "primary"
     fill = "surface"
     opacity = 0.95
@@ -157,6 +157,10 @@ custom_image = "/usr/share/maospix/logo/maospix-128.png"
 hide_when_no_media = true
 title_scroll = "on_hover"
 
+[widget.ssh]
+# MaosPix: interruptor de acceso remoto (complemento en ~/.local/share/noctalia/plugins/maospix-ssh)
+type = "maospix/ssh:ssh"
+
 [widget.network]
 color = "secondary"
 
@@ -197,3 +201,7 @@ capsule_fill = "on_primary"
 inactive_pill_size = 1.0
 pill_scale = 0.80
 show_labels = false
+
+[plugins]
+# MaosPix: complementos propios que vienen activados
+enabled = [ "maospix/ssh" ]

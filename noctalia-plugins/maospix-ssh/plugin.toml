@@ -1,0 +1,14 @@
+# MaosPix: interruptor de acceso remoto (SSH) en la barra de Noctalia.
+# Se copia a ~/.local/share/noctalia/plugins/maospix-ssh (desde /etc/skel).
+id          = "maospix/ssh"
+name        = "SSH"
+version     = "1.0.0"
+plugin_api  = 24
+author      = "MaosPix"
+license     = "MIT"
+icon        = "plug-connected"
+description = "Activa o desactiva el acceso remoto por SSH con un clic"
+
+[[widget]]
+id    = "ssh"
+entry = "widget.luau"
