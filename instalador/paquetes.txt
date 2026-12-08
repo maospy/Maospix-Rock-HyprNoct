@@ -1,6 +1,7 @@
 # Paquetes del sistema instalado (además de base, kernels, gestor de arranque y snapper,
-# que pone archinstall: ver iso/paquetes-extra-instalacion.txt). Todos de los repos oficiales
-# de Arch, salvo maospix-arch-hypr-noct. Todos van dentro de la ISO (instalación sin internet).
+# que pone archinstall: ver iso/paquetes-extra-instalacion.txt). De los repos oficiales de Arch,
+# salvo maospix-arch-hypr-noct y los de AUR (iso/paquetes-aur.txt: se compilan al construir la
+# ISO). Todos van dentro de la ISO (instalación sin internet).
 
 maospix-arch-hypr-noct      # identidad + escritorio Hyprland/Noctalia (arrastra sus dependencias)
 
@@ -62,3 +63,18 @@ pacman-contrib
 reflector
 power-profiles-daemon
 xdg-utils
+
+# AUR (compilados al construir la ISO, ver iso/paquetes-aur.txt; después los actualiza yay)
+base-devel                  # para que yay pueda compilar paquetes de AUR
+yay-bin
+walker-bin                  # lanzador (SUPER + Espacio), como en Omarchy
+elephant-bin                # motor de Walker y sus proveedores:
+elephant-desktopapplications-bin
+elephant-calc-bin
+elephant-files-bin
+elephant-runner-bin
+elephant-symbols-bin
+elephant-unicode-bin
+elephant-websearch-bin
+elephant-providerlist-bin
+elephant-menus-bin

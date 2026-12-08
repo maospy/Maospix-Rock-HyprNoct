@@ -93,10 +93,10 @@ hl.bind(mainMod .. " + W",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
 hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
 hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
-hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
+hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd("walker")) -- MaosPix: Walker, como en Omarchy
 hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("maospix-menu")) -- MaosPix: menú único
 hl.bind(mainMod .. " + F1", hl.dsp.exec_cmd("maospix-menu atajos")) -- MaosPix: lista de atajos
-hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
+hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd("walker --provider symbols")) -- emojis y símbolos
 hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
 hl.bind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 

@@ -29,8 +29,44 @@ mkdir -p "$TRABAJO/fuente"
 tar -C "$REPO" --exclude=./.git --exclude=./referencia-kit --exclude=./paquete/pkg --exclude=./paquete/src \
     --exclude='*.pkg.tar.*' -cf - . | tar -C "$TRABAJO/fuente" -xf -
 ( cd "$TRABAJO/fuente/paquete" && PKGDEST="$TRABAJO/repo" makepkg -f --nodeps --noconfirm >/dev/null )
+
+echo "==> 1/5 (AUR) Compilando los paquetes de AUR (iso/paquetes-aur.txt)"
+# Se descarga la receta más reciente de cada uno; lo ya compilado se reutiliza.
+# Al repo de la ISO va solo lo que pide instalador/paquetes.txt (una receta puede dar varios).
+AUR_CACHE="${MAOSPIX_AUR_CACHE:-$HOME/.cache/maospix-aur}"
+mkdir -p "$AUR_CACHE"/{recetas,paquetes,fuentes}
+# Sin paquetes de depuración (-debug): no hacen falta y las recetas divididas se quejan
+MAKEPKG_AUR="$TRABAJO/makepkg-aur.conf"
+{ cat /etc/makepkg.conf; echo 'OPTIONS+=(!debug)'; } > "$MAKEPKG_AUR"
+PEDIDOS=" $(sed 's/#.*//' "$REPO/instalador/paquetes.txt" | tr -s ' \t' '\n' | sed '/^$/d' | tr '\n' ' ') "
+while read -r receta; do
+    rm -rf -- "$AUR_CACHE/recetas/$receta"
+    curl -sfL --max-time 60 "https://aur.archlinux.org/cgit/aur.git/snapshot/$receta.tar.gz" \
+        | tar -xz -C "$AUR_CACHE/recetas" \
+        || { echo "No se pudo descargar la receta de AUR '$receta'" >&2; exit 1; }
+    (
+        cd "$AUR_CACHE/recetas/$receta"
+        export PKGDEST="$AUR_CACHE/paquetes" SRCDEST="$AUR_CACHE/fuentes"
+        mapfile -t archivos < <(makepkg --config "$MAKEPKG_AUR" --packagelist)
+        falta=0
+        for f in "${archivos[@]}"; do [[ -f $f ]] || falta=1; done
+        if (( falta )); then
+            echo "    compilando $receta"
+            makepkg --config "$MAKEPKG_AUR" -f --nodeps --noconfirm >/dev/null
+        else
+            echo "    $receta: ya compilado"
+        fi
+        for f in "${archivos[@]}"; do
+            nombre=$(bsdtar -xOf "$f" .PKGINFO | sed -n 's/^pkgname = //p')
+            if [[ $PEDIDOS == *" $nombre "* ]]; then cp "$f" "$TRABAJO/repo/"; fi
+        done
+    )
+done < <(sed 's/#.*//' "$REPO/iso/paquetes-aur.txt" | tr -s ' \t' '\n' | sed '/^$/d')
+# Copias viejas: se quedan solo las versiones actuales
+find "$AUR_CACHE/paquetes" -name '*.pkg.tar.zst' -mtime +30 -delete 2>/dev/null || true
+
 repo-add -q "$TRABAJO/repo/maospix-local.db.tar.gz" "$TRABAJO"/repo/*.pkg.tar.zst
-ls -1 "$TRABAJO/repo"
+ls -1 "$TRABAJO/repo" | grep -v '^maospix-local'
 
 echo "==> 2/5 Preparando el perfil"
 PERFIL="$TRABAJO/perfil"
@@ -47,13 +83,21 @@ install -Dm644 "$REPO/instalador/maospix-generar-config.py" "$REPO/instalador/pa
                -t "$PERFIL/airootfs/usr/share/maospix/instalador/"
 # Lista de lo que hay que meter en el repo de la ISO: paquetes del sistema + los que pone archinstall
 LISTA="$TRABAJO/paquetes-instalacion.txt"
-# El paquete MaosPix no se "descarga" (pacman no copia paquetes de repos file://): se piden sus
-# dependencias y el paquete se copia aparte al repo de la ISO.
-PKG_MAOSPIX=$(ls -1 "$TRABAJO"/repo/maospix-arch-hypr-noct-*.pkg.tar.zst)
+# Los paquetes propios (MaosPix y los de AUR) no se "descargan" (pacman no copia paquetes de
+# repos file://): se piden sus dependencias y los paquetes se copian aparte al repo de la ISO.
+PROPIOS="$TRABAJO/paquetes-propios.txt"     # nombres y "provides" de los paquetes propios
+DEPS_PROPIOS="$TRABAJO/dependencias-propios.txt"
+: > "$PROPIOS"; : > "$DEPS_PROPIOS"
+for f in "$TRABAJO"/repo/*.pkg.tar.zst; do
+    bsdtar -xOf "$f" .PKGINFO > "$TRABAJO/pkginfo"
+    sed -n 's/^pkgname = //p; s/^provides = //p' "$TRABAJO/pkginfo" | sed 's/[<>=].*//' >> "$PROPIOS"
+    sed -n 's/^depend = //p' "$TRABAJO/pkginfo" | sed 's/[<>=].*//' >> "$DEPS_PROPIOS"
+done
+sort -u -o "$PROPIOS" "$PROPIOS"
 {
     cat "$REPO/instalador/paquetes.txt" "$REPO/iso/paquetes-extra-instalacion.txt" | sed 's/#.*//' | tr -s ' \t' '\n'
-    bsdtar -xOf "$PKG_MAOSPIX" .PKGINFO | sed -n 's/^depend = //p' | sed 's/[<>=].*//'
-} | sed '/^$/d' | grep -vx maospix-arch-hypr-noct | sort -u > "$LISTA"
+    cat "$DEPS_PROPIOS"
+} | sed '/^$/d' | sort -u | grep -vxF -f "$PROPIOS" > "$LISTA"
 # pacman.conf para descargar: el del perfil, sin el repo local
 CONF_DESCARGA="$TRABAJO/pacman-descarga.conf"
 awk '/^\[maospix-local\]/{salta=1; next} /^\[/{salta=0} !salta' "$PERFIL/pacman.conf" > "$CONF_DESCARGA"

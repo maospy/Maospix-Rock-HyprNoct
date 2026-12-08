@@ -5,7 +5,10 @@
 - **[Arch Linux](https://archlinux.org)**: la base del sistema, sus repositorios, su kernel, `archiso` y `archinstall`.
 - **[CachyOS](https://cachyos.org)**: la configuración de Hyprland + Noctalia (`cachyos-hypr-noctalia`, GPL) sobre la que se construyó MaosPix, y la edición anterior Maospix-CACHY-HYPR.
 - **[Hyprland](https://hypr.land)**: el compositor.
-- **[Noctalia](https://noctalia.dev)**: la barra, el dock, los paneles y la pantalla de inicio de sesión.
+- **[Noctalia](https://noctalia.dev)**: la barra, el dock y los paneles.
+- **[SDDM](https://github.com/sddm/sddm)**: la pantalla de inicio de sesión (con tema propio de MaosPix).
+- **[Walker](https://github.com/abenz1267/walker)** y **[Elephant](https://github.com/abenz1267/elephant)** (GPL-3.0): el lanzador de aplicaciones.
+- **[yay](https://github.com/Jguer/yay)** (GPL-3.0) y **[AUR](https://aur.archlinux.org)**: los paquetes de la comunidad.
 - **[Omarchy](https://omarchy.org)**: la idea del menú único, el formato de temas (`colors.toml`) y el estilo del instalador.
 - **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** (GPL-3.0): el cursor.
 - **[uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home)** (GPL-3.0): el bloqueador de anuncios de Chromium.

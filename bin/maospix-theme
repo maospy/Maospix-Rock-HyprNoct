@@ -216,6 +216,29 @@ def write_hypr(c, name):
         "})\n")
 
 
+# ---------- Walker (lanzador) ----------
+
+WALKER_COLORS = Path(os.environ.get("XDG_CONFIG_HOME", HOME / ".config")) / "walker/themes/maospix/colores.css"
+
+
+def write_walker(c):
+    """Colores del lanzador Walker: los lee su tema maospix (style.css importa colores.css)."""
+    bg, fg = c["background"], c["foreground"]
+    vals = {
+        "mp_fondo": bg,
+        "mp_fondo_claro": c.get("lighter_background", mix(bg, fg, 0.08)),
+        "mp_texto": fg,
+        "mp_texto_suave": c.get("muted", mix(fg, bg, 0.45)),
+        "mp_acento": c["accent"],
+        "mp_seleccion": c.get("selection", mix(bg, fg, 0.2)),
+        "mp_error": c.get("red", "#e06c75"),
+    }
+    WALKER_COLORS.parent.mkdir(parents=True, exist_ok=True)
+    WALKER_COLORS.write_text(
+        "/* Colores del lanzador. maospix-theme reescribe este archivo al cambiar de tema. */\n"
+        + "".join(f"@define-color {k} {v};\n" for k, v in vals.items()))
+
+
 # ---------- temas ----------
 
 def theme_name(url):
@@ -275,8 +298,9 @@ def set_theme(name):
     run("noctalia", "msg", "theme-mode-set", "light" if mode == "light" else "dark")
     run("noctalia", "msg", "color-scheme-set", "custom", name)
 
-    # 2. Bordes de Hyprland
+    # 2. Bordes de Hyprland y colores del lanzador
     write_hypr(colors, name)
+    write_walker(colors)
     run("hyprctl", "reload", check=False)
 
     # 3. Fondos

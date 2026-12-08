@@ -8,7 +8,7 @@ set -u
 TERMINAL="uwsm app -- kitty"
 
 # Muestra las opciones (una por línea en stdin) y devuelve la elegida; vacío si se cancela.
-elegir() { noctalia dmenu -p "$1"; }
+elegir() { walker --dmenu --placeholder "$1"; }
 
 # Abre un comando en una terminal y espera Enter antes de cerrarla.
 en_terminal() {
@@ -23,14 +23,14 @@ menu_principal() {
     case "$(printf '%s\n' \
         "Aplicaciones" "Temas" "Fondos" "Capturas" "Portapapeles" "Utilidades" \
         "Configuración" "Actualizar el sistema" "Sistema" | elegir "MaosPix")" in
-        "Aplicaciones")          noctalia msg panel-toggle launcher ;;
+        "Aplicaciones")          walker ;;
         "Temas")                 menu_temas ;;
         "Fondos")                menu_fondos ;;
         "Capturas")              menu_capturas ;;
         "Portapapeles")          noctalia msg panel-toggle clipboard ;;
         "Utilidades")            menu_utilidades ;;
         "Configuración")         menu_configuracion ;;
-        "Actualizar el sistema") en_terminal "sudo pacman -Syu" ;;
+        "Actualizar el sistema") en_terminal "yay -Syu" ;;
         "Sistema")               menu_sistema ;;
     esac
 }
@@ -77,7 +77,7 @@ menu_capturas() {
 menu_utilidades() {
     case "$(printf '%s\n' "Emojis" "Calculadora" "Monitor del sistema" "No suspender (cafeína)" \
         "Luz nocturna" "No molestar" | elegir "Utilidades")" in
-        "Emojis")                 noctalia msg panel-toggle launcher /emo ;;
+        "Emojis")                 walker --provider symbols ;;
         "Calculadora")            uwsm app -- gnome-calculator & ;;
         "Monitor del sistema")    $TERMINAL -e btop & ;;
         "No suspender (cafeína)") noctalia msg caffeine-toggle ;;

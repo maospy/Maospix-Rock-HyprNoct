@@ -1,0 +1,8 @@
+/* Colores del lanzador. maospix-theme reescribe este archivo al cambiar de tema. */
+@define-color mp_fondo #0f1524;
+@define-color mp_fondo_claro #182136;
+@define-color mp_texto #e6ecff;
+@define-color mp_texto_suave #6c7a99;
+@define-color mp_acento #4fd8e8;
+@define-color mp_seleccion #2a4268;
+@define-color mp_error #f2878f;

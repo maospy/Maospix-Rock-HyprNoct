@@ -1,0 +1,19 @@
+# Walker (lanzador de MaosPix, al estilo de Omarchy). Se combina con la configuración por defecto
+# de Walker: aquí solo va lo que cambia. Tema: themes/maospix (colores en colores.css, que
+# reescribe maospix-theme al cambiar de tema).
+theme = "maospix"
+force_keyboard_focus = true
+selection_wrap = true
+hide_action_hints = true
+keybind_symbols = true
+
+[placeholders]
+"default" = { input = "Buscar", list = "Sin resultados" }
+
+[providers]
+default = ["desktopapplications", "calc", "websearch"]
+empty = ["desktopapplications"]
+max_results = 50
+
+# Prefijos: / archivos · = calculadora · . símbolos y emojis · > ejecutar un comando
+#           @ buscar en internet · ; lista de proveedores
