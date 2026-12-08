@@ -3,6 +3,7 @@
 
 hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+    hl.exec_cmd("maospix-widgets colocar") -- MaosPix: reloj y tiempo abajo a la derecha, según la pantalla
     hl.exec_cmd("noctalia")
     -- Lanzador Walker: Elephant le da los datos (apps, calculadora, archivos…); Walker queda
     -- cargado en segundo plano para abrirse al instante con SUPER + Espacio

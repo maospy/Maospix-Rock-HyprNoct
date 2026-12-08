@@ -227,7 +227,8 @@ enabled = true
 unit = "metric"
 refresh_minutes = 30
 
-# MaosPix: reloj grande con fecha y el tiempo en el escritorio.
+# MaosPix: reloj con fecha y el tiempo, abajo a la derecha del escritorio
+# (maospix-widgets colocar los acomoda al tamaño de la pantalla al entrar).
 # Mostrar u ocultar: SUPER + ALT + W, o el menú MaosPix → Configuración.
 # Moverlos: noctalia msg desktop-widgets-edit
 [desktop_widgets]
@@ -236,22 +237,25 @@ widget_order = [ "reloj", "tiempo" ]
 
     [desktop_widgets.widget.reloj]
     type = "clock"
-    cx = 230.0
-    cy = 150.0
+    cx = 1790.0
+    cy = 990.0
+    box_width = 220.0
+    box_height = 100.0
 
         [desktop_widgets.widget.reloj.settings]
         clock_style = "digital"
-        format = "{:%H:%M}\n{:%A %d de %B}"
+        format = "{:%H:%M}\n{:%a %d/%m}"
         center_text = true
-        color = "primary"
-        background_opacity = 0.6
+        color = "on_primary"
+        background_color = "primary"
+        background_opacity = 0.9
 
     [desktop_widgets.widget.tiempo]
     type = "weather"
-    cx = 230.0
-    cy = 330.0
+    cx = 1790.0
+    cy = 820.0
 
         [desktop_widgets.widget.tiempo.settings]
         show_forecast = true
         forecast_days = 3
-        background_opacity = 0.6
+        background_opacity = 0.85
