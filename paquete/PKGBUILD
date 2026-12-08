@@ -82,6 +82,9 @@ package() {
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
 
+  # Selector de temas en Walker (menú de Elephant), como el de Omarchy
+  install -Dm644 sistema/elephant/maospix_temas.lua -t "$pkgdir/etc/xdg/elephant/menus/"
+
   # Chromium: uBlock Origin Lite se instala solo (política gestionada)
   install -Dm644 sistema/chromium/maospix.json -t "$pkgdir/etc/chromium/policies/managed/"
 

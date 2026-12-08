@@ -36,15 +36,12 @@ menu_principal() {
 }
 
 # Temas de Omarchy (colors.toml + backgrounds/) aplicados con maospix-theme.
+# Elegir: selector con vista previa (menú de Elephant maospix_temas, SUPER + CTRL + SHIFT + Espacio)
 menu_temas() {
-    local elegido
-    elegido=$( { maospix-theme list; echo "  Instalar un tema de Omarchy…"; } | elegir "Temas")
-    elegido="${elegido:2}"
-    case "$elegido" in
-        "")                            ;;
+    case "$(printf '%s\n' "Elegir tema" "Instalar un tema de Omarchy…" | elegir "Temas")" in
+        "Elegir tema") walker --provider menus:maospix_temas ;;
         "Instalar un tema de Omarchy…")
-            en_terminal "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\"" ;;
-        *)                             maospix-theme set "$elegido" ;;
+            en_terminal "read -rp 'URL git del tema de Omarchy: ' url && [ -n \"\$url\" ] && maospix-theme install \"\$url\" && walker --provider menus:maospix_temas" ;;
     esac
 }
 
