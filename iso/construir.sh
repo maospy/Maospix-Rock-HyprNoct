@@ -62,6 +62,31 @@ while read -r receta; do
         done
     )
 done < <(sed 's/#.*//' "$REPO/iso/paquetes-aur.txt" | tr -s ' \t' '\n' | sed '/^$/d')
+# Recetas propias de MaosPix (paquetes-propios/*/PKGBUILD), p. ej. el driver del Cudy WU900H.
+# Se compilan igual que las de AUR, en una copia (así no quedan restos en el repositorio).
+for receta in "$REPO"/paquetes-propios/*/PKGBUILD; do
+    [[ -f $receta ]] || continue
+    nombre_receta=$(basename "$(dirname "$receta")")
+    rm -rf -- "$AUR_CACHE/recetas/$nombre_receta"
+    cp -r "$(dirname "$receta")" "$AUR_CACHE/recetas/$nombre_receta"
+    (
+        cd "$AUR_CACHE/recetas/$nombre_receta"
+        export PKGDEST="$AUR_CACHE/paquetes" SRCDEST="$AUR_CACHE/fuentes"
+        mapfile -t archivos < <(makepkg --config "$MAKEPKG_AUR" --packagelist)
+        falta=0
+        for f in "${archivos[@]}"; do [[ -f $f ]] || falta=1; done
+        if (( falta )); then
+            echo "    compilando $nombre_receta (receta propia)"
+            makepkg --config "$MAKEPKG_AUR" -f --nodeps --noconfirm >/dev/null
+        else
+            echo "    $nombre_receta: ya compilado"
+        fi
+        for f in "${archivos[@]}"; do
+            nombre=$(bsdtar -xOf "$f" .PKGINFO | sed -n 's/^pkgname = //p')
+            if [[ $PEDIDOS == *" $nombre "* ]]; then cp "$f" "$TRABAJO/repo/"; fi
+        done
+    )
+done
 # Copias viejas: se quedan solo las versiones actuales
 find "$AUR_CACHE/paquetes" -name '*.pkg.tar.zst' -mtime +30 -delete 2>/dev/null || true
 

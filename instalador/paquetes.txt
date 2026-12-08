@@ -85,3 +85,7 @@ elephant-unicode-bin
 elephant-websearch-bin
 elephant-providerlist-bin
 elephant-menus-bin
+
+# Recetas propias (paquetes-propios/, compiladas al construir la ISO)
+dkms
+aic8800d80-mcu1-dkms        # WiFi + Bluetooth de adaptadores AIC8800D80 revisión MCU1 (Cudy WU900H)
