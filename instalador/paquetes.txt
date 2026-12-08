@@ -33,6 +33,8 @@ bluez-utils
 networkmanager
 openssh
 inetutils                   # hostname, telnet, ftp…
+htop
+zip
 ufw
 
 # Arranque y snapshots

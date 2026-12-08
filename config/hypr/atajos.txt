@@ -34,6 +34,7 @@ SUPER + X                  Centro de control
 SUPER + Z                  Ajustes de Noctalia
 SUPER + SHIFT + W          Elegir fondo (con vista previa)
 SUPER + CTRL + Espacio     Siguiente fondo del tema
+SUPER + CTRL + SHIFT + Espacio  Elegir tema (como Omarchy)
 SUPER + P                  Selector de color
 Impr Pant                  Captura de una zona
 SUPER + Impr Pant          Captura de pantalla completa

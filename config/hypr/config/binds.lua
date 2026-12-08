@@ -132,6 +132,7 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscree
 -- Theming and Wallpaper
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
 hl.bind(mainMod .. " + CONTROL + Space", hl.dsp.exec_cmd(noctCall .. "wallpaper-next")) -- MaosPix: siguiente fondo del tema (como Omarchy)
+hl.bind(mainMod .. " + CONTROL + SHIFT + Space", hl.dsp.exec_cmd("maospix-menu temas")) -- MaosPix: elegir tema (como Omarchy)
 
 -- Clipboard
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
