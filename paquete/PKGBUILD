@@ -60,6 +60,8 @@ package() {
   install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
   install -Dm644 config/noctalia/palettes/maospix.json "$pkgdir/usr/share/maospix/themes/maospix/noctalia.json"
   install -Dm644 assets/wallpapers/* -t "$pkgdir/usr/share/maospix/themes/maospix/backgrounds/"
+  # Tema Paraguay (de maospy, MIT: github.com/maospy/omarchy-paraguay)
+  cp -r temas/paraguay "$pkgdir/usr/share/maospix/themes/paraguay"
 
   # Cursor Bibata-Modern-Ice (GPL-3.0, github.com/ful1e5/Bibata_Cursor)
   install -d "$pkgdir/usr/share/icons"
