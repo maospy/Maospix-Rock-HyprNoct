@@ -35,6 +35,7 @@ openssh
 inetutils                   # hostname, telnet, ftp…
 htop
 zip
+flatpak                     # apps de Flathub (ya viene configurado)
 ufw
 
 # Arranque y snapshots

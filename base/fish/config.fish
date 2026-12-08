@@ -10,6 +10,6 @@ if status is-interactive
     alias ll 'ls -lh --color=auto'
     alias la 'ls -lAh --color=auto'
     alias grep 'grep --color=auto'
-    alias actualizar 'yay -Syu'  # repos de Arch y AUR
+    alias actualizar 'yay -Syu; flatpak update'  # repos de Arch, AUR y Flatpak
     alias limpiar 'sudo pacman -Rns (pacman -Qtdq)'
 end

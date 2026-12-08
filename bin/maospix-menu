@@ -30,7 +30,7 @@ menu_principal() {
         "Portapapeles")          noctalia msg panel-toggle clipboard ;;
         "Utilidades")            menu_utilidades ;;
         "Configuración")         menu_configuracion ;;
-        "Actualizar el sistema") en_terminal "yay -Syu" ;;
+        "Actualizar el sistema") en_terminal "yay -Syu; flatpak update" ;;
         "Sistema")               menu_sistema ;;
     esac
 }
