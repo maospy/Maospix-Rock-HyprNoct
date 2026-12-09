@@ -7,8 +7,43 @@ set -u
 
 TERMINAL="uwsm app -- kitty"
 
-# Muestra las opciones (una por línea en stdin) y devuelve la elegida; vacío si se cancela.
-elegir() { walker --dmenu --placeholder "$1"; }
+# Pone un emoji ilustrativo delante de cada opción conocida (las demás quedan igual).
+con_iconos() {
+    local l i
+    while IFS= read -r l; do
+        case "$l" in
+            "Aplicaciones") i="🚀" ;;            "Instalar apps") i="📦" ;;
+            "Temas"|"Elegir tema") i="🎨" ;;     "Instalar un tema de Omarchy…") i="⬇️" ;;
+            "Fondos"|"Abrir el selector de Noctalia") i="🖼️" ;;  "Fondo al azar") i="🎲" ;;
+            "Capturas") i="📸" ;;                "Zona") i="✂️" ;;
+            "Pantalla completa") i="🖥️" ;;      "Ventana") i="🪟" ;;
+            "Anotar la pantalla") i="✏️" ;;      "Portapapeles") i="📋" ;;
+            "Utilidades") i="🧰" ;;              "Calculadora") i="🧮" ;;
+            "Emojis") i="😀" ;;                  "Selector de color") i="🎯" ;;
+            "Monitor del sistema") i="📊" ;;     "Luz nocturna") i="🌙" ;;
+            "No molestar") i="🔕" ;;             "No suspender (cafeína)") i="☕" ;;
+            "Configuración") i="⚙️" ;;           "Ajustes de Noctalia") i="🛠️" ;;
+            "Editar Hyprland"|"Editar Noctalia") i="📝" ;;  "Atajos de teclado") i="⌨️" ;;
+            "Recargar Hyprland") i="♻️" ;;       "Bienvenida al iniciar"*) i="👋" ;;
+            "Acceso remoto (SSH)"*) i="🔌" ;;    "Reloj y tiempo del escritorio"*) i="🕒" ;;
+            "Actualizar el sistema") i="🔄" ;;   "Sistema") i="💻" ;;
+            "Bloquear") i="🔒" ;;                "Suspender") i="💤" ;;
+            "Cerrar sesión") i="🚪" ;;           "Reiniciar") i="🔁" ;;
+            "Apagar") i="⏻" ;;
+            *) i="" ;;
+        esac
+        # entre el emoji y el texto va un espacio "en" (U+2002) que elegir() reconoce para quitarlo
+        if [[ -n $i ]]; then printf '%s  %s\n' "$i" "$l"; else printf '%s\n' "$l"; fi
+    done
+}
+
+# Muestra las opciones (una por línea en stdin) y devuelve la elegida, sin el emoji; vacío si se cancela.
+elegir() {
+    local r
+    r=$(con_iconos | walker --dmenu --placeholder "$1")
+    [[ $r == *"  "* ]] && r=${r#*"  "}
+    printf '%s\n' "$r"
+}
 
 # Abre un comando en una terminal y espera Enter antes de cerrarla.
 en_terminal() {
