@@ -162,6 +162,10 @@ custom_image = "/usr/share/maospix/logo/maospix-128.png"
 [widget.media]
 hide_when_no_media = true
 title_scroll = "on_hover"
+album_art_only = true  # MaosPix: solo la carátula; sin el nombre del video o la canción en la barra
+
+[widget.active_window]
+display = "icon_only"  # MaosPix: solo el ícono de la app; sin el título de la página o del archivo
 
 [widget.ssh]
 # MaosPix: interruptor de acceso remoto (complemento en ~/.local/share/noctalia/plugins/maospix-ssh)
