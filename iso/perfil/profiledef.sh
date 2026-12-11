@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# Perfil de la ISO de Maospix-ARCH-HYPR-NOCT (derivado de releng de archiso, GPL-3.0).
+# Perfil de la ISO de MAOSPIX-ROCK (derivado de releng de archiso, GPL-3.0).
 
-iso_name="maospix-arch-hypr-noct"
+iso_name="maospix-rock"
 iso_label="MAOSPIX_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="MaosPix <https://github.com/maospy>"
-iso_application="Instalador de Maospix-ARCH-HYPR-NOCT (sin internet)"
+iso_application="Instalador de MAOSPIX-ROCK (sin internet)"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="arch"
 buildmodes=('iso')

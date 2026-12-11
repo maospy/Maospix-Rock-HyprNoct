@@ -1,5 +1,5 @@
 desktop-image: "background.png"
-desktop-color: "#0f1524"
+desktop-color: "#05070d"
 title-text: ""
 message-color: "#b4c0dc"
 terminal-font: "Maospix 16 Regular 16"

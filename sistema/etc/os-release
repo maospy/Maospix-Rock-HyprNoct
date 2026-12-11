@@ -1,5 +1,5 @@
-NAME="Maospix-ARCH-HYPR-NOCT"
-PRETTY_NAME="Maospix-ARCH-HYPR-NOCT (basado en Arch Linux)"
+NAME="MAOSPIX-ROCK"
+PRETTY_NAME="MAOSPIX-ROCK"
 ID=maospix-arch-hypr-noct
 ID_LIKE=arch
 BUILD_ID=rolling

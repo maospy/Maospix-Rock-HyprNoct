@@ -139,7 +139,7 @@ directory = "/usr/share/maospix/themes/maospix/backgrounds"
 fill_mode = "crop"
 
     [wallpaper.default]
-    path = "/usr/share/maospix/themes/maospix/backgrounds/01-neon-horizonte.jpg"
+    path = "/usr/share/maospix/themes/maospix/backgrounds/01-rock-escudo.jpg"
 
 [widget.clock]
 color = "secondary"

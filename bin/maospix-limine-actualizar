@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# maospix-limine-actualizar: rehace el limine.conf de Maospix-ARCH-HYPR-NOCT.
+# maospix-limine-actualizar: rehace el limine.conf de MAOSPIX-ROCK.
 #
 # Escribe las entradas de los kernels instalados (linux y linux-lts) y, en el submenú
 # "Instantáneas", las últimas instantáneas de Snapper para volver a un estado anterior.
@@ -97,7 +97,7 @@ trap 'rm -f "$TMP"' EXIT
 timeout: $TIMEOUT
 wallpaper: boot():/maospix/fondo.png
 wallpaper_style: stretched
-interface_branding: Maospix-ARCH-HYPR-NOCT
+interface_branding: MAOSPIX-ROCK
 interface_branding_colour: 4fd8e8
 interface_help_colour: b393f5
 term_palette: 0f1524;f2878f;8bd5a0;f5d58a;6fa8ff;b393f5;4fd8e8;c8d3f5
@@ -107,9 +107,9 @@ term_foreground: e6ecff
 
 EOF
     [[ -f /boot/vmlinuz-linux ]] && \
-        entrada "Maospix-ARCH-HYPR-NOCT" /vmlinuz-linux /initramfs-linux.img "$CMDLINE" /
+        entrada "MAOSPIX-ROCK" /vmlinuz-linux /initramfs-linux.img "$CMDLINE" /
     [[ -f /boot/vmlinuz-linux-lts ]] && \
-        entrada "Maospix-ARCH-HYPR-NOCT (kernel LTS, de respaldo)" /vmlinuz-linux-lts /initramfs-linux-lts.img "$CMDLINE" /
+        entrada "MAOSPIX-ROCK (kernel LTS, de respaldo)" /vmlinuz-linux-lts /initramfs-linux-lts.img "$CMDLINE" /
     instantaneas
 } >"$TMP"
 

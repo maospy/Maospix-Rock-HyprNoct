@@ -69,6 +69,7 @@ exfatprogs
 dosfstools
 ark
 ffmpegthumbnailer
+loupe                       # visor de imágenes (predeterminado para fotos y capturas)
 
 # Herramientas
 sudo

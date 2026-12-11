@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# maospix-instalar: asistente de instalación de Maospix-ARCH-HYPR-NOCT (estilo Omarchy).
+# maospix-instalar: asistente de instalación de MAOSPIX-ROCK (estilo Omarchy).
 # Pregunta lo básico con gum, genera la configuración de archinstall y lo ejecuta.
 # La instalación es SIN internet: todos los paquetes vienen en el repo de la ISO (/opt/maospix/repo).
 # Al final archinstall corre /usr/lib/maospix/maospix-post-instalacion dentro del sistema nuevo.
@@ -9,6 +9,10 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 set -uo pipefail
+
+# Que los mensajes del kernel (p. ej. errores de lectura del USB) no se escriban encima del asistente.
+# Siguen en el registro:  dmesg
+dmesg -n 1 2>/dev/null
 
 # En la consola de texto (tty) se usa la paleta MaosPix: fondo azul marino y acentos cian/violeta.
 # Orden de setvtrgb: negro rojo verde amarillo azul magenta cian blanco, y sus versiones brillantes.
@@ -44,11 +48,24 @@ LOGO='███╗   ███╗ █████╗  ██████╗ █�
 ██║╚██╔╝██║██╔══██║██║   ██║╚════██║██╔═══╝ ██║ ██╔██╗
 ██║ ╚═╝ ██║██║  ██║╚██████╔╝███████║██║     ██║██╔╝ ██╗
 ╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝'
+# "-ROCK" en rojo al lado de MAOSPIX (si la pantalla es ancha)
+ROCK='       ██████╗  ██████╗  ██████╗██╗  ██╗
+       ██╔══██╗██╔═══██╗██╔════╝██║ ██╔╝
+█████╗ ██████╔╝██║   ██║██║     █████╔╝ 
+╚════╝ ██╔══██╗██║   ██║██║     ██╔═██╗ 
+       ██║  ██║╚██████╔╝╚██████╗██║  ██╗
+       ╚═╝  ╚═╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝'
 
 titulo() {
     clear
-    gum style --foreground "$CIAN" --margin "1 2 0 2" "$LOGO"
-    gum style --foreground "$VIOLETA" --margin "0 2" "ARCH · HYPR · NOCT    ─    Hyprland + Noctalia sobre Arch Linux"
+    if (( $(tput cols 2>/dev/null || echo 80) >= 104 )); then
+        gum join --horizontal "$(gum style --foreground "$CIAN" --margin "1 0 0 2" "$LOGO")" \
+                              "$(gum style --foreground "$ROJO" --margin "1 0 0 0" "$ROCK")"
+        gum style --foreground "$VIOLETA" --margin "0 2" "Arch  ·  Hyprland  ·  Noctalia"
+    else
+        gum style --foreground "$CIAN" --margin "1 2 0 2" "$LOGO"
+        gum style --foreground "$VIOLETA" --margin "0 2" "MAOSPIX-ROCK   ·   Arch  ·  Hyprland  ·  Noctalia"
+    fi
     gum style --border rounded --border-foreground "$CIAN" --foreground "$TEXTO" --bold \
         --padding "0 2" --margin "1 2" "$1"
 }
@@ -150,8 +167,20 @@ if [[ -z $PATRON ]]; then
     ZONA=UTC
 else
     # En América, Asunción primero (es la predeterminada)
+    # La lista sale del USB: si falla una lectura se reintenta; si no hay lista, se usan las zonas de los archivos.
+    ZONAS=""
+    for intento in 1 2 3; do
+        ZONAS=$(timedatectl list-timezones 2>/dev/null) && [[ -n $ZONAS ]] && break
+        sleep 2
+    done
+    [[ -n $ZONAS ]] || ZONAS=$(cd /usr/share/zoneinfo 2>/dev/null && find . -type f -path './*/*' ! -path './posix/*' ! -path './right/*' | sed 's|^\./||' | sort)
+    if [[ -z $ZONAS ]]; then
+        aviso "No se pudo leer la lista de zonas horarias: puede haber un problema leyendo el USB." \
+              "Se usará America/Asuncion. Si ves más errores, prueba otro puerto USB o vuelve a copiar la ISO."
+        sleep 4
+    fi
     ZONA=$({ [[ $REGION == América ]] && echo America/Asuncion
-             timedatectl list-timezones | grep -E "$PATRON" | grep -vx America/Asuncion; } | \
+             grep -E "$PATRON" <<<"$ZONAS" | grep -vx America/Asuncion; } | \
            gum filter --height 14 --header "Ciudad (escribe para buscar, Enter para elegir)") || cancelar
 fi
 [[ -n $ZONA ]] || ZONA=America/Asuncion
@@ -301,9 +330,13 @@ while kill -0 "$PID" 2>/dev/null; do
     fi
     LLENO=$(( PCT * 50 / 100 ))
     BARRA=$(printf '%*s' "$LLENO" '' | sed 's/ /█/g')$(printf '%*s' $(( 50 - LLENO )) '' | sed 's/ /░/g')
-    printf '\e8\e[J'
-    gum style --foreground "$CIAN" --margin "0 2" "$BARRA  $PCT%"
-    gum style --foreground "$GRIS" --margin "0 2" "${ACCION:0:90}"
+    # Se arma la pantalla nueva y se escribe de una sola vez encima de la anterior (sin borrar antes):
+    # así no parpadea. \e[K limpia solo el resto de cada línea.
+    PANTALLA="$(gum style --foreground "$CIAN" --margin "0 2" "$BARRA  $PCT%")"$'\n'"$(gum style --foreground "$GRIS" --margin "0 2" "$(printf '%-90.90s' "$ACCION")")"
+    if [[ $PANTALLA != "${ANTERIOR:-}" ]]; then
+        printf '\e8%s\e[K\e[J' "${PANTALLA//$'\n'/$'\e[K\n'}"
+        ANTERIOR=$PANTALLA
+    fi
     sleep 1
 done
 wait "$PID"; RES=$?

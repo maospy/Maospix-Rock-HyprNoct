@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=MAOSPIX
-Description=Arranque MAOSPIX: escudo neón sobre azul Maospix (basado en Spinner de Plymouth)
+Description=Arranque MAOSPIX: escudo del león MAOSPIX-ROCK (basado en Spinner de Plymouth)
 ModuleName=two-step
 
 [two-step]
@@ -18,8 +18,8 @@ WatermarkHorizontalAlignment=.5
 WatermarkVerticalAlignment=.42
 Transition=none
 TransitionDuration=0.0
-BackgroundStartColor=0x0f1524
-BackgroundEndColor=0x0f1524
+BackgroundStartColor=0x05070d
+BackgroundEndColor=0x05070d
 ProgressBarBackgroundColor=0x28344f
 ProgressBarForegroundColor=0x4fd8e8
 MessageBelowAnimation=true

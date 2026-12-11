@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la configuración de archinstall para Maospix-ARCH-HYPR-NOCT.
+"""Genera la configuración de archinstall para MAOSPIX-ROCK.
 
 Usa los modelos del propio archinstall para que el JSON tenga siempre el formato
 de la versión instalada en la ISO. Disposición fija (estilo Omarchy):

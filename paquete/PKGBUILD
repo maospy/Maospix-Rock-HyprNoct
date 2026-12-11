@@ -1,12 +1,12 @@
 # Maintainer: maospy <https://github.com/maospy>
-# Identidad y configuración de Maospix-ARCH-HYPR-NOCT (Hyprland + Noctalia sobre Arch Linux).
+# Identidad y configuración de MAOSPIX-ROCK (Hyprland + Noctalia sobre Arch Linux).
 # Se construye desde este repo:  cd paquete && makepkg -f
 # Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
 
 pkgname=maospix-arch-hypr-noct
 pkgver=2026.12.07
 pkgrel=1
-pkgdesc="Maospix-ARCH-HYPR-NOCT: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
+pkgdesc="MAOSPIX-ROCK: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
 arch=('any')
 url="https://github.com/maospy"
 license=('MIT')
@@ -80,7 +80,7 @@ package() {
   # Pantalla de acceso: tema MaosPix de SDDM (fondo de ondas neón y logo) y su ajuste
   install -d "$pkgdir/usr/share/sddm/themes"
   cp -r sistema/sddm/maospix "$pkgdir/usr/share/sddm/themes/maospix"
-  install -Dm644 assets/wallpapers/04-neon-ondas.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
+  install -Dm644 assets/acceso/fondo-acceso.jpg "$pkgdir/usr/share/sddm/themes/maospix/fondo.jpg"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/sddm/themes/maospix/logo.png"
   install -Dm644 sistema/sddm/maospix.conf "$pkgdir/usr/lib/sddm/sddm.conf.d/maospix.conf"
 
@@ -95,6 +95,8 @@ package() {
 
   # Identidad del sistema, variables para NVIDIA y hooks de pacman
   install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"
+  # Programas predeterminados (visor de imágenes Loupe para fotos y capturas)
+  install -Dm644 sistema/etc/mimeapps.list "$pkgdir/etc/xdg/mimeapps.list"
   install -Dm644 sistema/etc/profile.d-Hyprland.sh "$pkgdir/etc/profile.d/maospix-hyprland.sh"
   # Accesos al menú de aplicaciones de las apps de terminal (Claude Code, Codex, OpenCode)
   install -Dm644 sistema/applications/*.desktop -t "$pkgdir/usr/share/applications/"
