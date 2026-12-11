@@ -1,4 +1,4 @@
-# MAOSPIX-ROCK: programas predeterminados para todos los usuarios.
+# MAOSPIX-ROCK-HYPRNOCT: programas predeterminados para todos los usuarios.
 # Cada usuario puede cambiarlos en ~/.config/mimeapps.list (o con "Abrir con…").
 [Default Applications]
 image/png=org.gnome.Loupe.desktop

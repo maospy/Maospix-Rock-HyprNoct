@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MAOSPIX-ROCK: último paso de la instalación.
+# MAOSPIX-ROCK-HYPRNOCT: último paso de la instalación.
 # archinstall lo ejecuta dentro del sistema nuevo (arch-chroot), como root, con el
 # nombre del usuario creado y, opcionalmente, el teclado XKB elegido en el instalador:
 #     maospix-post-instalacion <usuario> [distribución-xkb] [variante-xkb]
@@ -142,7 +142,7 @@ if [ -n "$LIMINE_CONF" ]; then
     case " $CMD " in *" nomodeset "*) ;; *) CMD="$CMD$EXTRA" ;; esac
     install -Dm644 /usr/share/grub/themes/maospix/background.png /boot/maospix/fondo.png
     cat > /etc/default/maospix-limine <<EOF
-# Menú de arranque Limine de MAOSPIX-ROCK. Tras cambiar algo, ejecuta:
+# Menú de arranque Limine de MAOSPIX-ROCK-HYPRNOCT. Tras cambiar algo, ejecuta:
 #     sudo maospix-limine-actualizar
 LIMINE_CONF="$LIMINE_CONF"
 # Línea de comandos del kernel (la de las instantáneas se deriva de esta)
@@ -164,7 +164,7 @@ else
             echo "$1=$2" >> "$G"
         fi
     }
-    ajustar GRUB_DISTRIBUTOR "'MAOSPIX-ROCK'"
+    ajustar GRUB_DISTRIBUTOR "'MAOSPIX-ROCK-HYPRNOCT'"
     ajustar GRUB_THEME "'/usr/share/grub/themes/maospix/theme.txt'"
     ajustar GRUB_TIMEOUT 5
     ajustar GRUB_TIMEOUT_STYLE menu

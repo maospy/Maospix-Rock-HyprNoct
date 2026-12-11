@@ -1,6 +1,6 @@
 # Créditos
 
-**MAOSPIX-ROCK** existe gracias a estos proyectos. Muchas gracias.
+**MAOSPIX-ROCK-HYPRNOCT** existe gracias a estos proyectos. Muchas gracias.
 
 - **[Arch Linux](https://archlinux.org)**: la base del sistema, sus repositorios, su kernel, `archiso` y `archinstall`.
 - **[CachyOS](https://cachyos.org)**: la configuración de Hyprland + Noctalia (`cachyos-hypr-noctalia`, GPL) sobre la que se construyó MaosPix, y la edición anterior Maospix-CACHY-HYPR.

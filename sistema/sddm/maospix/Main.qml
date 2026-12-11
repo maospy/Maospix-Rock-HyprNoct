@@ -1,4 +1,4 @@
-// Pantalla de acceso de MAOSPIX-ROCK (tema de SDDM, Qt 6).
+// Pantalla de acceso de MAOSPIX-ROCK-HYPRNOCT (tema de SDDM, Qt 6).
 // Solo usa QtQuick: fondo neón, reloj grande y una tarjeta plana con borde cian
 // (estilo del dock y la barra de Noctalia en MaosPix).
 import QtQuick

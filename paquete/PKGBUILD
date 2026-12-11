@@ -1,12 +1,12 @@
 # Maintainer: maospy <https://github.com/maospy>
-# Identidad y configuración de MAOSPIX-ROCK (Hyprland + Noctalia sobre Arch Linux).
+# Identidad y configuración de MAOSPIX-ROCK-HYPRNOCT (Hyprland + Noctalia sobre Arch Linux).
 # Se construye desde este repo:  cd paquete && makepkg -f
 # Todas las dependencias están en los repos oficiales de Arch (core/extra): nada de AUR.
 
 pkgname=maospix-arch-hypr-noct
 pkgver=2026.12.07
 pkgrel=1
-pkgdesc="MAOSPIX-ROCK: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
+pkgdesc="MAOSPIX-ROCK-HYPRNOCT: identidad y configuración MaosPix para Hyprland + Noctalia sobre Arch Linux"
 arch=('any')
 url="https://github.com/maospy"
 license=('MIT')

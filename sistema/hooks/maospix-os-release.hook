@@ -1,4 +1,4 @@
-# Mantiene /etc/os-release como MAOSPIX-ROCK.
+# Mantiene /etc/os-release como MAOSPIX-ROCK-HYPRNOCT.
 [Trigger]
 Type = Package
 Operation = Install
@@ -7,6 +7,6 @@ Target = filesystem
 Target = maospix-arch-hypr-noct
 
 [Action]
-Description = Aplicando os-release de MAOSPIX-ROCK...
+Description = Aplicando os-release de MAOSPIX-ROCK-HYPRNOCT...
 When = PostTransaction
 Exec = /usr/share/libalpm/scripts/maospix-os-release

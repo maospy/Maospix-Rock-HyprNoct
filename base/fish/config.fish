@@ -1,4 +1,4 @@
-# fish de MAOSPIX-ROCK
+# fish de MAOSPIX-ROCK-HYPRNOCT
 if status is-interactive
     # Saludo: fastfetch con el escudo MaosPix
     function fish_greeting

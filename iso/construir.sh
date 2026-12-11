@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Construye la ISO (instalador sin internet) de MAOSPIX-ROCK.
+# Construye la ISO (instalador sin internet) de MAOSPIX-ROCK-HYPRNOCT.
 # Uso (como usuario normal, en una terminal: pedirá la contraseña de sudo una vez):
 #     bash iso/construir.sh 2>&1 | tee ~/maospix-iso.log
-# Resultado: ~/maospix-iso-salida/maospix-rock-FECHA-x86_64.iso (+ .sha256)
+# Resultado: ~/maospix-iso-salida/maospix-rock-hyprnoct-FECHA-x86_64.iso (+ .sha256)
 #
 # La ISO lleva dentro un repo con TODOS los paquetes del sistema instalado (y sus dependencias),
 # descargados en cada construcción a una caché que se conserva entre construcciones
@@ -175,7 +175,7 @@ echo "==> 5/5 Resultado"
 mkdir -p "$SALIDA/anteriores"
 find "$SALIDA" -maxdepth 1 -name '*.iso*' -exec mv -t "$SALIDA/anteriores/" {} +
 ISO_ORIG=$(ls -1 "$TRABAJO"/iso/*.iso | head -1)
-ISO="$SALIDA/maospix-rock-$(date +%Y.%m.%d-%H%M)-x86_64.iso"
+ISO="$SALIDA/maospix-rock-hyprnoct-$(date +%Y.%m.%d-%H%M)-x86_64.iso"
 mv -- "$ISO_ORIG" "$ISO"
 ( cd "$SALIDA" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256" )
 ls -lh "$ISO"

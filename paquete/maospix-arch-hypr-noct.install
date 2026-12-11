@@ -1,6 +1,6 @@
 post_install() {
   cat <<'MSG'
-==> MAOSPIX-ROCK instalado.
+==> MAOSPIX-ROCK-HYPRNOCT instalado.
 ==> Los usuarios nuevos reciben la configuración MaosPix desde /etc/skel.
 ==> Para un usuario que ya existe (se pisa su configuración de Hyprland, Noctalia y fastfetch):
       cp -a /usr/share/maospix/skel/. ~/

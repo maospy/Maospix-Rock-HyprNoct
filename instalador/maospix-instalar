@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# maospix-instalar: asistente de instalación de MAOSPIX-ROCK (estilo Omarchy).
+# maospix-instalar: asistente de instalación de MAOSPIX-ROCK-HYPRNOCT (estilo Omarchy).
 # Pregunta lo básico con gum, genera la configuración de archinstall y lo ejecuta.
 # La instalación es SIN internet: todos los paquetes vienen en el repo de la ISO (/opt/maospix/repo).
 # Al final archinstall corre /usr/lib/maospix/maospix-post-instalacion dentro del sistema nuevo.
@@ -61,10 +61,10 @@ titulo() {
     if (( $(tput cols 2>/dev/null || echo 80) >= 104 )); then
         gum join --horizontal "$(gum style --foreground "$CIAN" --margin "1 0 0 2" "$LOGO")" \
                               "$(gum style --foreground "$ROJO" --margin "1 0 0 0" "$ROCK")"
-        gum style --foreground "$VIOLETA" --margin "0 2" "Arch  ·  Hyprland  ·  Noctalia"
+        gum style --foreground "$VIOLETA" --margin "0 2" "HYPRNOCT   ·   Arch  ·  Hyprland  ·  Noctalia"
     else
         gum style --foreground "$CIAN" --margin "1 2 0 2" "$LOGO"
-        gum style --foreground "$VIOLETA" --margin "0 2" "MAOSPIX-ROCK   ·   Arch  ·  Hyprland  ·  Noctalia"
+        gum style --foreground "$VIOLETA" --margin "0 2" "MAOSPIX-ROCK-HYPRNOCT   ·   Arch  ·  Hyprland  ·  Noctalia"
     fi
     gum style --border rounded --border-foreground "$CIAN" --foreground "$TEXTO" --bold \
         --padding "0 2" --margin "1 2" "$1"
