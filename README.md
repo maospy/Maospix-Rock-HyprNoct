@@ -29,7 +29,7 @@ La instalación funciona **sin internet**: la ISO trae todos los paquetes.
 - Arranque con **Limine** o **GRUB**, pantalla de arranque Plymouth y acceso
   SDDM con tema MAOSPIX-ROCK.
 - **Menú único** de MaosPix para temas, fondos, aplicaciones y ajustes.
-- Temas propios (`maospix`, `paraguay`) y los temas de la comunidad de Omarchy.
+- Temas propios (`maospix`, `paraguay`, `itaugua-py`) y los temas de la comunidad de Omarchy.
 - Catálogo **Instalar apps** con programas de los repositorios oficiales y
   AUR (yay); Flatpak con Flathub ya configurado.
 - Visor de imágenes Loupe, Chromium con uBlock Origin Lite, kitty, fastfetch.

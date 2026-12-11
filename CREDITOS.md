@@ -13,6 +13,7 @@
 - **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** (GPL-3.0): el cursor.
 - **[uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home)** (GPL-3.0): el bloqueador de anuncios de Chromium.
 - Tema **[Paraguay](https://github.com/maospy/omarchy-paraguay)** (MIT; los fondos conservan la licencia de cada foto de referencia, ver su CREDITS.md).
+- Tema **[Itauguá](https://github.com/maospy/Itaugua-py)** (MIT; fondos generados con IA para el tema, ver su CREDITS.md).
 - Los autores de los temas de la comunidad de Omarchy.
 
 Los componentes externos conservan sus propias licencias.
