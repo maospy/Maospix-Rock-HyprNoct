@@ -54,7 +54,7 @@ package() {
   #  bsdtar no admite nombres con tildes si el idioma de compilación no es UTF-8.)
 
   # Logo, tema MaosPix (formato Omarchy) y fondos
-  install -Dm644 assets/logo/*.png -t "$pkgdir/usr/share/maospix/logo/"
+  install -Dm644 assets/logo/*.png assets/logo/maospix-leon.txt -t "$pkgdir/usr/share/maospix/logo/"
   install -Dm644 assets/logo/maospix.png "$pkgdir/usr/share/pixmaps/maospix.png"
   install -Dm644 assets/logo/maospix-512.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/maospix.png"
   install -Dm644 temas/maospix/colors.toml -t "$pkgdir/usr/share/maospix/themes/maospix/"
