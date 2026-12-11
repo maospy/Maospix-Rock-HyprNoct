@@ -116,5 +116,5 @@ package() {
   install -Dm755 sistema/scripts/* -t "$pkgdir/usr/share/libalpm/scripts/"
 
   # Documentación y créditos
-  install -Dm644 CREDITOS.md -t "$pkgdir/usr/share/doc/$pkgname/"
+  install -Dm644 CREDITOS.md docs/codex.md -t "$pkgdir/usr/share/doc/$pkgname/"
 }

@@ -44,6 +44,19 @@ despues_docker() {
     echo "Docker listo. Cierra sesión y vuelve a entrar para usarlo sin sudo."
 }
 
+despues_codex() {
+    # Codex del repo oficial (/usr/bin/codex). Avisa si hay otras copias (npm, instaladores sueltos)
+    # que podrían adelantarse en el PATH. No se borra nada de ~/.codex: ahí están la sesión y la config.
+    local otras
+    otras=$(type -ap codex | grep -vx /usr/bin/codex)
+    if [[ -n $otras ]]; then
+        echo "Atención: hay otras copias de codex que pueden usarse en lugar de la oficial:"
+        echo "$otras"
+        echo "Quítalas (p. ej. npm uninstall -g @openai/codex) para evitar conflictos."
+    fi
+    echo "Codex listo. Ábrelo como tu usuario (nunca con sudo): codex"
+    echo "Si al abrirlo dice 'app server did not become ready', mira /usr/share/doc/maospix-arch-hypr-noct/codex.md"
+}
 despues_mariadb() {
     if [[ ! -d /var/lib/mysql/mysql ]]; then
         sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
