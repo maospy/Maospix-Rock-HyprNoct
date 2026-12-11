@@ -11,7 +11,7 @@ Rectangle {
 
     // ---- Ajustes (theme.conf) ----
     readonly property color acento: config.acento || "#4fd8e8"
-    readonly property color violeta: config.violeta || "#b393f5"
+    readonly property color violeta: config.violeta || "#ff2d95"
     readonly property color fondoTarjeta: config.fondoTarjeta || "#d90f1524"
     readonly property color texto: config.texto || "#e6ecff"
     readonly property color textoSuave: config.textoSuave || "#88a8d8"

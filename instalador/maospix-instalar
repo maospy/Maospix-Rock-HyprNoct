@@ -14,13 +14,13 @@ set -uo pipefail
 # Siguen en el registro:  dmesg
 dmesg -n 1 2>/dev/null
 
-# En la consola de texto (tty) se usa la paleta MaosPix: fondo azul marino y acentos cian/violeta.
+# En la consola de texto (tty) se usa la paleta MaosPix: fondo azul marino y acentos cian/magenta.
 # Orden de setvtrgb: negro rojo verde amarillo azul magenta cian blanco, y sus versiones brillantes.
 if [[ $(tty) == /dev/tty* ]]; then
     setvtrgb - 2>/dev/null <<'PALETA'
-15,242,139,245,111,179,79,200,59,255,166,255,143,201,127,230
-21,135,213,213,168,147,216,211,74,154,227,225,186,178,230,236
-36,143,160,138,255,245,232,245,107,162,184,160,255,255,242,255
+15,242,139,245,111,204,79,200,59,255,166,255,143,255,127,230
+21,135,213,213,168,36,216,211,74,154,227,225,186,45,230,236
+36,143,160,138,255,120,232,245,107,162,184,160,255,149,242,255
 PALETA
     clear                       # repinta la pantalla con el fondo nuevo
     SPINNER=line                # la consola no tiene los caracteres braille de "dot"
@@ -28,7 +28,7 @@ PALETA
     CIAN=6; VIOLETA=13; ROJO=9; TEXTO=15; GRIS=12; VERDE=10; FONDO=0
 else
     SPINNER=dot
-    CIAN="#4fd8e8"; VIOLETA="#b393f5"; ROJO="#f2878f"; TEXTO="#e6ecff"; GRIS="#88a8d8"; VERDE="#8bd5a0"; FONDO="#0f1524"
+    CIAN="#4fd8e8"; VIOLETA="#ff2d95"; ROJO="#f2878f"; TEXTO="#e6ecff"; GRIS="#88a8d8"; VERDE="#8bd5a0"; FONDO="#0f1524"
 fi
 export GUM_CHOOSE_CURSOR_FOREGROUND="$CIAN" GUM_CHOOSE_HEADER_FOREGROUND="$VIOLETA" \
        GUM_CHOOSE_SELECTED_FOREGROUND="$CIAN" GUM_INPUT_CURSOR_FOREGROUND="$CIAN" \

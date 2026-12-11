@@ -6,8 +6,8 @@
     "on_primary": "#032a30",
     "secondary": "#88a8d8",
     "on_secondary": "#102340",
-    "tertiary": "#b393f5",
-    "on_tertiary": "#25124f",
+    "tertiary": "#ff2d95",
+    "on_tertiary": "#3d0620",
     "error": "#f2878f",
     "on_error": "#4a0d14",
     "surface": "#0f1524",
@@ -16,8 +16,8 @@
     "on_surface_variant": "#b4c0dc",
     "outline_variant": "#303c58",
     "shadow": "#000000",
-    "hover": "#b393f5",
-    "on_hover": "#25124f",
+    "hover": "#ff2d95",
+    "on_hover": "#3d0620",
     "terminal": {
       "background": "#0f1524",
       "foreground": "#e6ecff",
@@ -31,7 +31,7 @@
         "green": "#8fd6a0",
         "yellow": "#f0d58a",
         "blue": "#88a8d8",
-        "magenta": "#b393f5",
+        "magenta": "#ff2d95",
         "cyan": "#4fd8e8",
         "white": "#e6ecff"
       },
@@ -41,7 +41,7 @@
         "green": "#8fd6a0",
         "yellow": "#f0d58a",
         "blue": "#88a8d8",
-        "magenta": "#d68cf5",
+        "magenta": "#ff6bb5",
         "cyan": "#8fe6f0",
         "white": "#ffffff"
       }
