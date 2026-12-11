@@ -64,6 +64,11 @@ magnification = false
 shadow = false
 compositor_blur = false
 show_dots = true
+# MaosPix: dock más fino (íconos chicos y poco relleno) para que no tape las ventanas emergentes
+icon_size = 34
+cross_axis_padding = 4
+main_axis_padding = 8
+item_spacing = 6
 
 [shell]
 lang = "es"  # MaosPix: Noctalia siempre en español
