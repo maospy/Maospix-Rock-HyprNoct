@@ -83,6 +83,14 @@ descargan todos los paquetes).
 
 La ISO terminada (con su archivo `.sha256`) queda en `~/maospix-iso-salida/`.
 
+## Licencia
+
+MAOSPIX-ROCK-HYPRNOCT es software libre bajo la licencia
+**GNU GPL-3.0** (ver [`LICENSE`](LICENSE)): puedes usarlo, estudiarlo,
+modificarlo y compartirlo, siempre que lo que distribuyas siga siendo libre y
+bajo la misma licencia. Los temas Paraguay e Itauguá son MIT y los
+componentes externos conservan sus propias licencias.
+
 ## Créditos
 
 MAOSPIX-ROCK-HYPRNOCT no es una edición oficial ni está afiliada con Arch
