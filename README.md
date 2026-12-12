@@ -56,15 +56,32 @@ La instalación funciona **sin internet**: la ISO trae todos los paquetes.
 - `noctalia-plugins/`, `paquetes-propios/`: plugins y paquetes propios.
 - `docs/`: notas técnicas.
 
-## Compilar la ISO
+## Compilar la ISO tú mismo (avanzado, opcional)
 
-En un Arch Linux con `archiso`:
+**Para usar MAOSPIX-ROCK-HYPRNOCT no hace falta nada de esto:** basta con
+descargar la ISO ya hecha. Esta sección es para quien quiera fabricar la ISO
+a partir del código, por ejemplo para revisarla o modificarla.
 
-```
-MAOSPIX_DEPURACION=0 bash iso/construir.sh
-```
+Hace falta una PC con **Arch Linux**, unos 20 GB libres e internet (se
+descargan todos los paquetes).
 
-La ISO queda en `~/maospix-iso-salida/`.
+1. Instalá las herramientas:
+   ```
+   sudo pacman -S --needed archiso base-devel pacman-contrib git
+   ```
+2. Descargá el código:
+   ```
+   git clone https://github.com/maospy/Maospix-Rock-HyprNoct.git
+   cd Maospix-Rock-HyprNoct
+   ```
+3. Compilá la ISO como usuario normal (pide la contraseña de sudo una vez):
+   ```
+   MAOSPIX_DEPURACION=0 bash iso/construir.sh
+   ```
+   `MAOSPIX_DEPURACION=0` hace la versión pública. Sin eso, el script agrega
+   a la ISO la llave SSH de tu PC para revisar pruebas por SSH.
+
+La ISO terminada (con su archivo `.sha256`) queda en `~/maospix-iso-salida/`.
 
 ## Créditos
 
