@@ -89,10 +89,17 @@ instalar() {
     nombre=$(campo "$id" 3); paquetes=$(campo "$id" 4)
     [[ -n $paquetes ]] || { echo "No existe la app '$id'" >&2; return 1; }
     echo "==> Instalando $nombre: $paquetes"
+    echo "    Te pedirá tu contraseña una sola vez. Después sigue sola: no hace falta tocar nada."
+    echo "    (Las apps de AUR se compilan en tu equipo y pueden tardar varios minutos.)"
+    echo
     # -Syu: pone al día la lista de paquetes y el sistema antes de instalar. Recién instalado (sin
     # internet) no hay lista de paquetes, y en Arch instalar sin actualizar puede romper cosas.
+    # --noconfirm y --answer*: sin preguntas a mitad de camino (el usuario ya eligió la app en el menú).
+    # --sudoloop: mantiene sudo activo mientras compila AUR, para que no vuelva a pedir la contraseña.
     # shellcheck disable=SC2086
-    yay -Syu --needed --answerdiff None --answerclean None $paquetes || { echo "No se pudo instalar $nombre."; return 1; }
+    yay -Syu --needed --noconfirm --sudoloop --removemake \
+        --answerdiff None --answerclean None --answeredit None $paquetes ||
+        { echo; echo "No se pudo instalar $nombre. Revisa los mensajes de arriba (¿hay internet?)."; return 1; }
     if declare -F "despues_$id" >/dev/null; then "despues_$id"; fi
     echo "==> $nombre instalado."
     aviso "$nombre instalado"
@@ -103,8 +110,10 @@ desinstalar() {
     nombre=$(campo "$id" 3); paquetes=$(campo "$id" 4)
     [[ -n $paquetes ]] || { echo "No existe la app '$id'" >&2; return 1; }
     echo "==> Desinstalando $nombre: $paquetes"
+    echo "    Te pedirá tu contraseña. Después sigue sola: no hace falta tocar nada."
+    echo
     # shellcheck disable=SC2086
-    yay -Rns $paquetes && { echo "==> $nombre desinstalado."; aviso "$nombre desinstalado"; }
+    yay -Rns --noconfirm $paquetes && { echo "==> $nombre desinstalado."; aviso "$nombre desinstalado"; }
 }
 
 lista() {
