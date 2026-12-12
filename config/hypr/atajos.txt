@@ -7,7 +7,8 @@ SUPER + W                  Navegador
 SUPER + T                  Editor de texto
 SUPER + C                  Calculadora
 SUPER + Q                  Cerrar ventana
-SUPER + Esc                Forzar cierre (clic en la ventana)
+SUPER + Esc                Menú de apagado (apagar, reiniciar, bloquear…)
+SUPER + SHIFT + Esc        Forzar cierre (clic en la ventana)
 SUPER + F                  Pantalla completa
 SUPER + D                  Maximizar
 SUPER + SHIFT + Espacio    Ventana flotante / fija

@@ -41,7 +41,7 @@ thickness = 35
 
     [[bar.default.capsule_group]]
     id = "derecha"
-    members = [ "media", "tray", "notifications", "captura", "ssh", "network", "volume", "session" ]
+    members = [ "media", "tray", "notifications", "captura", "boton_dock", "ssh", "network", "volume", "session" ]
     border = "primary"
     fill = "surface"
     opacity = 0.95
@@ -180,6 +180,15 @@ tooltip = "Captura de pantalla\nClic: elegir una zona\nClic derecho: pantalla co
     [widget.captura.actions]
     left = "screenshot-region"
     right = "screenshot-fullscreen"
+
+[widget.boton_dock]
+# MaosPix: mostrar u ocultar el dock con un clic
+type = "custom_button"
+glyph = "layout-bottombar"
+tooltip = "Dock\nClic: mostrar u ocultar"
+
+    [widget.boton_dock.actions]
+    left = "dock-toggle"
 
 [widget.network]
 color = "secondary"
