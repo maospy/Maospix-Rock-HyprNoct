@@ -125,25 +125,32 @@ lista() {
 }
 
 panel() {
+    # Escape: de la lista de apps vuelve a las secciones; de las secciones, al menú de MaosPix (código 10)
     local sec elegido id nombre desc
-    sec=$(catalogo | cut -d'|' -f1 | awk '!visto[$0]++' | elegir "Instalar apps")
-    [[ -n $sec ]] || return 0
-    # Una línea por app: "Nombre: descripción", con "✓ instalada" delante si ya está
-    elegido=$(
-        while IFS='|' read -r _ id nombre _ desc; do
-            if instalada "$id"; then echo "✓ $nombre (instalada): $desc"; else echo "$nombre: $desc"; fi
-        done < <(catalogo | awk -F'|' -v s="$sec" '$1 == s') | elegir "$sec"
-    )
-    [[ -n $elegido ]] || return 0
-    nombre=${elegido#✓ }; nombre=${nombre%%: *}; nombre=${nombre% (instalada)}
-    id=$(catalogo | awk -F'|' -v s="$sec" -v n="$nombre" '$1 == s && $3 == n { print $2; exit }')
-    [[ -n $id ]] || return 0
-    if instalada "$id"; then
-        [[ "$(printf 'No\nSí, desinstalar %s\n' "$nombre" | elegir "¿Desinstalar?")" == "Sí, desinstalar $nombre" ]] &&
-            en_terminal "maospix-apps desinstalar $id"
-    else
-        en_terminal "maospix-apps instalar $id"
-    fi
+    while :; do
+        sec=$(catalogo | cut -d'|' -f1 | awk '!visto[$0]++' | elegir "Instalar apps")
+        [[ -n $sec ]] || return 10
+        while :; do
+            # Una línea por app: "Nombre: descripción", con "✓ instalada" delante si ya está
+            elegido=$(
+                while IFS='|' read -r _ id nombre _ desc; do
+                    if instalada "$id"; then echo "✓ $nombre (instalada): $desc"; else echo "$nombre: $desc"; fi
+                done < <(catalogo | awk -F'|' -v s="$sec" '$1 == s') | elegir "$sec"
+            )
+            [[ -n $elegido ]] || break   # Escape: volver a las secciones
+            nombre=${elegido#✓ }; nombre=${nombre%%: *}; nombre=${nombre% (instalada)}
+            id=$(catalogo | awk -F'|' -v s="$sec" -v n="$nombre" '$1 == s && $3 == n { print $2; exit }')
+            [[ -n $id ]] || continue
+            if instalada "$id"; then
+                # "No" o Escape: volver a la lista de apps
+                [[ "$(printf 'No\nSí, desinstalar %s\n' "$nombre" | elegir "¿Desinstalar?")" == "Sí, desinstalar $nombre" ]] || continue
+                en_terminal "maospix-apps desinstalar $id"
+            else
+                en_terminal "maospix-apps instalar $id"
+            fi
+            return 0
+        done
+    done
 }
 
 case "${1:-}" in

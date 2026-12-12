@@ -75,27 +75,33 @@ def elegir(opciones, titulo):
                        input='\n'.join(opciones) + '\n', capture_output=True, text=True)
     return r.stdout.strip()
 
+VOLVER = 10  # Escape en la primera lista: maospix-menu vuelve a mostrar su menú
+
 def main():
     apps = leer()
     orden = [t for t, _ in TIPOS] + [OTRAS]
     filas = {f'{t}  ({len(apps[t])})': t for t in orden if apps.get(t)}
     BUSCAR = 'Buscar en todas…'
-    tipo = elegir([BUSCAR] + list(filas), 'Aplicaciones por tipo')
-    if not tipo:
-        return
-    if tipo == BUSCAR:
-        subprocess.Popen(['walker'])
-        return
-    tipo = filas.get(tipo)
-    if not tipo:
-        return
-    lista = sorted(apps[tipo], key=lambda a: a[0].lower())
-    nombres = {}
-    for n, i in lista:                       # nombres repetidos: se distinguen por el archivo
-        nombres[n if n not in nombres else f'{n}  ({i})'] = i
-    app = elegir(list(nombres), tipo)
-    if app in nombres:
-        subprocess.Popen(['uwsm', 'app', '--', nombres[app]], start_new_session=True)
+    while True:
+        tipo = elegir([BUSCAR] + list(filas), 'Aplicaciones por tipo')
+        if not tipo:
+            return VOLVER
+        if tipo == BUSCAR:
+            subprocess.Popen(['walker'])
+            return 0
+        tipo = filas.get(tipo)
+        if not tipo:
+            return 0
+        lista = sorted(apps[tipo], key=lambda a: a[0].lower())
+        nombres = {}
+        for n, i in lista:                       # nombres repetidos: se distinguen por el archivo
+            nombres[n if n not in nombres else f'{n}  ({i})'] = i
+        app = elegir(list(nombres), tipo)
+        if not app:
+            continue                             # Escape: volver a los tipos
+        if app in nombres:
+            subprocess.Popen(['uwsm', 'app', '--', nombres[app]], start_new_session=True)
+        return 0
 
 if __name__ == '__main__':
     sys.exit(main())
