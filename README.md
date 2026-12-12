@@ -8,7 +8,17 @@ familia maospix, creada por Marcos Olmedo (maospy) en Itauguá, Paraguay.
 > Estado: en pruebas sobre hardware real (UEFI y BIOS/Legacy).
 > La ISO pública se publicará pronto en SourceForge.
 
-![Fondo MAOSPIX-ROCK](assets/wallpapers/01-rock-escudo.jpg)
+![Escritorio de MAOSPIX-ROCK-HYPRNOCT](docs/capturas/escritorio.jpg)
+
+## Capturas
+
+| | |
+|---|---|
+| ![Arranque de la ISO](docs/capturas/arranque.jpg) | ![Instalador: confirmar](docs/capturas/instalador.jpg) |
+| ![Instalador: instalando](docs/capturas/instalando.jpg) | ![Acceso SDDM](docs/capturas/acceso.jpg) |
+| ![Terminal con fastfetch](docs/capturas/terminal.jpg) | ![Menú de MaosPix](docs/capturas/menu.jpg) |
+| ![Instalar apps: IA](docs/capturas/apps.jpg) | ![Temas](docs/capturas/temas.jpg) |
+| ![Panel de control de Noctalia](docs/capturas/panel.jpg) | ![Fondo MAOSPIX-ROCK](assets/wallpapers/06-rock-melena.jpg) |
 
 ## Descargar
 

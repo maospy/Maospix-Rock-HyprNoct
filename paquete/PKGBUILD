@@ -78,6 +78,8 @@ package() {
   install -d "$pkgdir/usr/share/grub/themes" "$pkgdir/usr/share/plymouth/themes"
   cp -r assets/boot/grub/maospix "$pkgdir/usr/share/grub/themes/maospix"
   cp -r assets/boot/plymouth/maospix "$pkgdir/usr/share/plymouth/themes/maospix"
+  # Fondo de Limine: sin logo, porque Limine dibuja su ayuda arriba al centro
+  install -Dm644 assets/boot/limine/fondo.png "$pkgdir/usr/share/maospix/limine/fondo.png"
 
   # Pantalla de acceso: tema MaosPix de SDDM (fondo de ondas neón y logo) y su ajuste
   install -d "$pkgdir/usr/share/sddm/themes"

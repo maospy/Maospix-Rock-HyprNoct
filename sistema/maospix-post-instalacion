@@ -140,7 +140,7 @@ if [ -n "$LIMINE_CONF" ]; then
     CMD="$(sed -n 's/^[[:space:]]*cmdline:[[:space:]]*//p' "$LIMINE_CONF" | head -1)"
     for t in quiet splash; do case " $CMD " in *" $t "*) ;; *) CMD="$CMD $t" ;; esac; done
     case " $CMD " in *" nomodeset "*) ;; *) CMD="$CMD$EXTRA" ;; esac
-    install -Dm644 /usr/share/grub/themes/maospix/background.png /boot/maospix/fondo.png
+    install -Dm644 /usr/share/maospix/limine/fondo.png /boot/maospix/fondo.png
     cat > /etc/default/maospix-limine <<EOF
 # Menú de arranque Limine de MAOSPIX-ROCK-HYPRNOCT. Tras cambiar algo, ejecuta:
 #     sudo maospix-limine-actualizar
