@@ -102,6 +102,14 @@ descargan todos los paquetes).
 
 La ISO terminada (con su archivo `.sha256`) queda en `~/maospix-iso-salida/`.
 
+## Ayuda
+
+- **Documentación** (instalación, primeros pasos y atajos): [maospix.org/hyprnoct/docs](https://maospix.org/hyprnoct/docs/)
+- **Novedades** de cada versión: [maospix.org/hyprnoct/novedades](https://maospix.org/hyprnoct/novedades/)
+- **Foro** (preguntas, ideas y ayuda): [GitHub Discussions](https://github.com/maospy/Maospix-Rock-HyprNoct/discussions)
+- **Reportar un error**: [GitHub Issues](https://github.com/maospy/Maospix-Rock-HyprNoct/issues)
+- **Correo**: maospix.linux@gmail.com
+
 ## Licencia
 
 MAOSPIX-ROCK-HYPRNOCT es software libre bajo la licencia
