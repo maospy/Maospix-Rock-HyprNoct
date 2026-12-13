@@ -4,6 +4,7 @@ Distro propia sobre **Arch Linux** puro, con el compositor **Hyprland** y el
 shell **Noctalia** (barra, dock y paneles), todo preinstalado y con la
 identidad visual MAOSPIX-ROCK (azul noche, cian y magenta). Es parte de la
 familia maospix, creada por Marcos Olmedo (maospy) en Itauguá, Paraguay.
+Web oficial: **[maospix.org](https://maospix.org)**.
 
 [![Descargar MAOSPIX-ROCK-HYPRNOCT](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/latest/download)
 [![Descargas](https://img.shields.io/sourceforge/dt/maospix-rock-hyprnoct.svg)](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/)
