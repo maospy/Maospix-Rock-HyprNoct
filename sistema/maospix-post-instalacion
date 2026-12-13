@@ -189,7 +189,7 @@ fi
 
 # 5. Pantalla de acceso: SDDM con el tema MaosPix (/usr/lib/sddm/sddm.conf.d/maospix.conf, del paquete).
 #    Su PAM (/etc/pam.d/sddm) ya abre el depósito de claves (gnome-keyring) con la contraseña de
-#    inicio de sesión: Chromium y otras apps no piden crear ni desbloquear un "depósito de claves".
+#    inicio de sesión: el navegador y otras apps no piden crear ni desbloquear un "depósito de claves".
 paso "pantalla de acceso"
 # Que cambiar la contraseña con passwd cambie también la del depósito de claves
 grep -q pam_gnome_keyring /etc/pam.d/passwd 2>/dev/null || \

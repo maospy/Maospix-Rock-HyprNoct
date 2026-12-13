@@ -90,6 +90,7 @@ xdg-utils
 base-devel                  # para que yay pueda compilar paquetes de AUR
 yay-bin
 walker-bin                  # lanzador (SUPER + Espacio), como en Omarchy
+brave-origin-bin            # navegador de serie (Brave Origin, oficial de Brave)
 elephant-bin                # motor de Walker y sus proveedores:
 elephant-desktopapplications-bin
 elephant-calc-bin

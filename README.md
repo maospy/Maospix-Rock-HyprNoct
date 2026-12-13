@@ -42,7 +42,8 @@ La instalación funciona **sin internet**: la ISO trae todos los paquetes.
 - Temas propios (`maospix`, `paraguay`, `itaugua-py`) y los temas de la comunidad de Omarchy.
 - Catálogo **Instalar apps** con programas de los repositorios oficiales y
   AUR (yay); Flatpak con Flathub ya configurado.
-- Visor de imágenes Loupe, Chromium con uBlock Origin Lite, kitty, fastfetch.
+- Navegador Brave Origin (bloquea anuncios, sin cripto ni IA), visor de imágenes Loupe, kitty, fastfetch.
+- Dock con kitty, Brave Origin, Dolphin y Bazaar (tienda de Flathub).
 
 ## Estructura
 

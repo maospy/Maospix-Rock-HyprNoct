@@ -49,7 +49,7 @@ thickness = 35
 
 [dock]
 enabled = true  # MaosPix: el dock de Noctalia viene apagado por defecto
-pinned = [ "kitty", "chromium", "org.kde.dolphin" ]
+pinned = [ "kitty", "brave-origin", "org.kde.dolphin", "io.github.kolunmi.Bazaar" ]
 # Estilo Omarchy 4.5: plano, esquinas rectas y borde fino del color de acento
 radius = 0
 radius_top_left = 0

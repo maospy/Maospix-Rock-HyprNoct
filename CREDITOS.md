@@ -11,7 +11,7 @@
 - **[yay](https://github.com/Jguer/yay)** (GPL-3.0) y **[AUR](https://aur.archlinux.org)**: los paquetes de la comunidad.
 - **[Omarchy](https://omarchy.org)**: la idea del menú único, el formato de temas (`colors.toml`) y el estilo del instalador.
 - **[Bibata Cursor](https://github.com/ful1e5/Bibata_Cursor)** (GPL-3.0): el cursor.
-- **[uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home)** (GPL-3.0): el bloqueador de anuncios de Chromium.
+- **[Brave Origin](https://brave.com/origin/)** (MPL-2.0): el navegador de serie, versión minimalista de Brave (paquete brave-origin-bin de AUR, mantenido por Brave).
 - Tema **[Paraguay](https://github.com/maospy/omarchy-paraguay)** (MIT; los fondos conservan la licencia de cada foto de referencia, ver su CREDITS.md).
 - Tema **[Itauguá](https://github.com/maospy/Itaugua-py)** (MIT; fondos generados con IA para el tema, ver su CREDITS.md).
 - Los autores de los temas de la comunidad de Omarchy.

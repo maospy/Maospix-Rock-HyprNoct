@@ -7,7 +7,7 @@ hl.window_rule({ match = { float = true }, persistent_size = true })
 -- debajo de la barra o del dock y no se veían los botones de Guardar).
 hl.window_rule({ match = { float = true }, max_size = { "monitor_w*0.92", "monitor_h*0.80" } })
 
--- Diálogos de abrir/guardar (Chromium, Firefox, portal GTK): centrados y a medida
+-- Diálogos de abrir/guardar (Brave, Firefox, portal GTK): centrados y a medida
 hl.window_rule({
     match  = { float = true, title = "^(Guardar.*|Abrir.*|Save.*|Open.*|Seleccion.*|Select.*|Elegir.*|Choose.*|Subir.*|Upload.*|All Files.*|Todos los archivos.*)$" },
     size   = { "monitor_w*0.70", "monitor_h*0.75" },
@@ -74,7 +74,7 @@ hl.window_rule({ match = { class = "^(dev\\.)?(noctalia\\.Noctalia(\\.Settings)?
 -- Opacity Overrides
 local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
 
-hl.window_rule({ match = { class = "^(chromium|firefox|zen)$" }, opacity = "1.0 override" })
+hl.window_rule({ match = { class = "^(brave-origin|google-chrome|firefox|zen)$" }, opacity = "1.0 override" })
 hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.
 hl.window_rule({ match = { class = "^(mpv|org.kde.haruna|.*plex.*|org\\.kde\\.gwenview|.*vlc.*)$" }, opacity = "1.0 override" })
 

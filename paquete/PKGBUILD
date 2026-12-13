@@ -17,7 +17,7 @@ depends=(
   'qtile'                                    # sesión de respaldo
   # Aplicaciones
   'kitty' 'dolphin' 'kde-cli-tools' 'gnome-text-editor' 'gnome-calculator'
-  'chromium' 'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
+  'satty' 'hyprpicker' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
   'fastfetch' 'micro' 'btop' 'fish'
   # Apariencia
   'adw-gtk-theme' 'qt6ct' 'nwg-look' 'breeze-icons'
@@ -94,8 +94,6 @@ package() {
   # Catálogo de apps opcionales (menú MaosPix → Instalar apps, maospix-apps)
   install -Dm644 sistema/apps/apps.conf -t "$pkgdir/usr/share/maospix/"
 
-  # Chromium: uBlock Origin Lite se instala solo (política gestionada)
-  install -Dm644 sistema/chromium/maospix.json -t "$pkgdir/etc/chromium/policies/managed/"
 
   # Identidad del sistema, variables para NVIDIA y hooks de pacman
   install -Dm644 sistema/etc/os-release "$pkgdir/usr/share/maospix/os-release"

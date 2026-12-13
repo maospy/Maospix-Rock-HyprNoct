@@ -1,4 +1,4 @@
-export BROWSER=chromium
+export BROWSER=brave-origin
 export TERM=xterm-kitty
 export QT_QPA_PLATFORM="wayland;xcb"
 export QT_QPA_PLATFORMTHEME="qt6ct"
@@ -19,5 +19,9 @@ export XCURSOR_SIZE=24
 # Noctalia no aparece). Ahí las apps dibujan por software; el compositor sigue usando la GPU virtual.
 if [ -d /sys/module/vmwgfx ]; then
     export LIBGL_ALWAYS_SOFTWARE=1
-    export CHROMIUM_USER_FLAGS="--disable-gpu"
+    # Brave Origin lee sus opciones de este archivo (sin GPU en la máquina virtual)
+    if [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/brave-origin-flags.conf" ]; then
+        mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
+        echo "--disable-gpu" > "${XDG_CONFIG_HOME:-$HOME/.config}/brave-origin-flags.conf"
+    fi
 fi
