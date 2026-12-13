@@ -5,8 +5,12 @@ shell **Noctalia** (barra, dock y paneles), todo preinstalado y con la
 identidad visual MAOSPIX-ROCK (azul noche, cian y magenta). Es parte de la
 familia maospix, creada por Marcos Olmedo (maospy) en Itauguá, Paraguay.
 
-> Estado: en pruebas sobre hardware real (UEFI y BIOS/Legacy).
-> La ISO pública se publicará pronto en SourceForge.
+[![Descargar MAOSPIX-ROCK-HYPRNOCT](https://a.fsdn.com/con/app/sf-download-button)](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/latest/download)
+[![Descargas](https://img.shields.io/sourceforge/dt/maospix-rock-hyprnoct.svg)](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/)
+[![Licencia GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-blue.svg)](LICENSE)
+
+> Primera versión pública: 2026.12.12. Probada en hardware real (UEFI y
+> BIOS/Legacy) y en VirtualBox.
 
 ![Escritorio de MAOSPIX-ROCK-HYPRNOCT](docs/capturas/escritorio.jpg)
 
@@ -22,8 +26,21 @@ familia maospix, creada por Marcos Olmedo (maospy) en Itauguá, Paraguay.
 
 ## Descargar
 
-La ISO todavía no está publicada. Cuando esté, el enlace y su SHA256
-aparecerán acá.
+**[Descargar la ISO desde SourceForge](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/latest/download)**
+(3,4 GB, x86_64).
+
+| Versión | Archivo | SHA256 |
+|---|---|---|
+| 2026.12.12 | `maospix-rock-hyprnoct-2026.12.12-2122-x86_64.iso` | `2f066d161f627db3a2d1d43656725fbbdd7e78ca1bff7f81ee7eef59ac08308e` |
+
+Para comprobar que la descarga está bien (en Linux):
+
+```
+sha256sum maospix-rock-hyprnoct-2026.12.12-2122-x86_64.iso
+```
+
+Tiene que dar exactamente el SHA256 de la tabla. En Windows:
+`certutil -hashfile maospix-rock-hyprnoct-2026.12.12-2122-x86_64.iso SHA256`.
 
 1. Grabala en un pendrive (Ventoy, `dd` o Balena Etcher).
 2. Arrancá el live: el instalador se abre solo.
