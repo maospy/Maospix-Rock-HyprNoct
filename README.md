@@ -26,7 +26,7 @@ familia maospix, creada por Marcos Olmedo (maospy) en Itauguá, Paraguay.
 
 ## Descargar
 
-**[Descargar la ISO desde SourceForge](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/latest/download)**
+**[Descargar la ISO desde SourceForge](https://sourceforge.net/projects/maospix-rock-hyprnoct/files/maospix-rock-hyprnoct-2026.12.12-2122-x86_64.iso/download)**
 (3,4 GB, x86_64).
 
 | Versión | Archivo | SHA256 |
